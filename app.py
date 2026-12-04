@@ -102,7 +102,7 @@ st.markdown(
         <span class="hrf-chip">FRACTALS + STATS + TECHNICALS + COMPOSITE CHART</span>
         <h1 style="margin: 8px 0 4px 0; font-size: 1.85rem; color: #f8fafc;">⚡ HRF QUANT COMMAND STUDIO</h1>
         <p style="margin: 0; color: #94a3b8; font-size: 0.95rem;">
-            Unified Bitcoin Fractal Matcher, Return &amp; Streak Statistics, Vectorized Technical Indicators, [0–1] Risk Bias &amp; All-In-One Compute Canvas.
+            Unified Bitcoin Fractal Matcher, Return & Streak Statistics, Vectorized Technical Indicators, [0–1] Risk Bias & All-In-One Compute Canvas.
         </p>
     </div>
     """,
@@ -112,7 +112,7 @@ st.markdown(
 # ==============================================================================
 # SIDEBAR: GLOBAL DATA, TIMEFRAME & MEMORY CONTROLS
 # ==============================================================================
-st.sidebar.markdown("### 📡 Data &amp; Timeframe")
+st.sidebar.markdown("### 📡 Data & Timeframe")
 data_url_input = st.sidebar.text_input(
     "Parquet / CSV / Drive Link (Overrides Default)",
     value="",
@@ -134,7 +134,7 @@ chart_window_bars = st.sidebar.slider(
     step=20,
 )
 
-if st.sidebar.button("🧹 Clear Cache &amp; Free RAM"):
+if st.sidebar.button("🧹 Clear Cache & Free RAM"):
     st.cache_data.clear()
     gc.collect()
     st.rerun()
@@ -182,7 +182,7 @@ def calculate_hrf_path_drawdown(price_series):
         return drawdowns
     current_local_high = prices[0]
     for i in range(1, n):
-        if prices[i] &gt;= current_local_high:
+        if prices[i] >= current_local_high:
             current_local_high = prices[i]
             drawdowns[i] = 0.0
         else:
@@ -197,7 +197,7 @@ def _extract_gdrive_id(url):
     m = re.search(r"/file/d/([a-zA-Z0-9_-]+)", url)
     if m:
         return m.group(1)
-    m2 = re.search(r"[?&amp;]id=([a-zA-Z0-9_-]+)", url)
+    m2 = re.search(r"[?&]id=([a-zA-Z0-9_-]+)", url)
     if m2:
         return m2.group(1)
     return None
@@ -210,7 +210,7 @@ def _open_remote_response(raw_url):
     headers = {"User-Agent": "Mozilla/5.0"}
 
     if file_id:
-        dl_url = f"https://drive.usercontent.google.com/download?export=download&amp;id={file_id}&amp;confirm=t"
+        dl_url = f"https://drive.usercontent.google.com/download?export=download&id={file_id}&confirm=t"
         resp = session.get(dl_url, headers=headers, stream=True, timeout=180)
         resp.raise_for_status()
         ct = resp.headers.get("Content-Type", "")
@@ -219,7 +219,7 @@ def _open_remote_response(raw_url):
             action_match = re.search(r'action="([^"]+)"', html_text)
             inputs = dict(re.findall(r'name="([^"]+)"\s+value="([^"]*)"', html_text))
             if action_match and inputs:
-                action_url = action_match.group(1).replace("&amp;amp;", "&amp;")
+                action_url = action_match.group(1).replace("&amp;", "&")
                 resp = session.get(action_url, params=inputs, headers=headers, stream=True, timeout=180)
                 resp.raise_for_status()
                 ct = resp.headers.get("Content-Type", "")
@@ -246,7 +246,7 @@ def _normalize_ohlcv(df):
             if pd.api.types.is_numeric_dtype(ts):
                 s_vals = pd.to_numeric(ts, errors="coerce")
                 max_v = float(s_vals.max()) if not s_vals.dropna().empty else 0.0
-                unit = "us" if max_v &gt; 1e14 else ("ms" if max_v &gt; 1e11 else "s")
+                unit = "us" if max_v > 1e14 else ("ms" if max_v > 1e11 else "s")
                 idx = pd.to_datetime(s_vals, unit=unit, errors="coerce")
             else:
                 idx = pd.to_datetime(ts, errors="coerce")
@@ -286,7 +286,7 @@ def _resample_ohlcv(df, rule):
     )
 
 
-@st.cache_data(ttl=1800, max_entries=2, show_spinner="Loading &amp; resampling remote BTC archive...")
+@st.cache_data(ttl=1800, max_entries=2, show_spinner="Loading & resampling remote BTC archive...")
 def _load_remote_file(raw_url, tf_label):
     rule_map = {
         "1m": "1min", "5m": "5min", "15m": "15min", "1h": "1h", "4h": "4h",
@@ -363,7 +363,7 @@ def _fetch_kraken_ohlc(tf_label):
         "quarterly": 21600, "annually": 21600,
     }
     k_int = tf_map.get(tf_label, 1440)
-    url = f"https://api.kraken.com/0/public/OHLC?pair=XBTUSD&amp;interval={k_int}"
+    url = f"https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval={k_int}"
     resp = requests.get(url, timeout=15)
     resp.raise_for_status()
     payload = resp.json()
@@ -410,7 +410,7 @@ def load_btc_data(tf_label, file_url):
                 if df_live is None or df_live.empty:
                     status_slot.caption("📡 Source: " + " | ".join(notes))
                     return df_file
-                older = df_file[df_file.index &lt; df_live.index.min()]
+                older = df_file[df_file.index < df_live.index.min()]
                 if not older.empty:
                     combined = pd.concat([older, df_live]).sort_index()
                     merged = combined[~combined.index.duplicated(keep="last")]
@@ -449,7 +449,7 @@ def compute_fractal_projection(
     ov_ends_str,
 ):
     close_clean = close_series.dropna()
-    if len(close_clean) &lt; max(20, target_bars_num + 5):
+    if len(close_clean) < max(20, target_bars_num + 5):
         return {"error": "Not enough historical bars for fractal matching."}
 
     t_bars = min(int(target_bars_num), max(5, len(close_clean) - 2))
@@ -466,7 +466,7 @@ def compute_fractal_projection(
         for idx, (st_val, ed_val) in enumerate(zip(starts, ends)):
             try:
                 ov_df = close_clean.loc[pd.to_datetime(st_val):pd.to_datetime(ed_val)]
-                if len(ov_df) &gt; 0:
+                if len(ov_df) > 0:
                     ov_scaled = percentage_return_scale(ov_df.to_numpy(dtype=np.float32)) * (1.0 + vol_boost_pct / 100.0)
                     manual_paths.append(ov_scaled)
                     manual_labels.append(f"Manual #{idx+1} [{st_val}]")
@@ -477,7 +477,7 @@ def compute_fractal_projection(
             return {"error": "No valid manual date windows matched."}
 
         max_len = max(len(p) for p in manual_paths)
-        padded = [np.pad(p, (0, max_len - len(p)), "edge") if len(p) &lt; max_len else p for p in manual_paths]
+        padded = [np.pad(p, (0, max_len - len(p)), "edge") if len(p) < max_len else p for p in manual_paths]
         matrix = np.vstack(padded)
         mean_path = np.mean(matrix, axis=0)
         std_path = np.std(matrix, axis=0)
@@ -500,7 +500,7 @@ def compute_fractal_projection(
     parsed_years = [int(y.strip()) for y in spec_years_str.split(",") if y.strip() and y.strip().lower() != "all"]
 
     candidates = []
-    if max_search_index &gt; 0 and target_std &gt; 1e-12:
+    if max_search_index > 0 and target_std > 1e-12:
         for i in range(0, max_search_index, step_size):
             hist_year = history_dates[i].year
             if hist_year == 2026:
@@ -524,22 +524,22 @@ def compute_fractal_projection(
             anchor_val = scaled_full[t_bars - 1]
             fwd_net_change = float(fwd_slice[-1] - anchor_val)
 
-            if forward_regime == "Bullish" and not (fwd_net_change &gt; 0.0):
+            if forward_regime == "Bullish" and not (fwd_net_change > 0.0):
                 continue
-            if forward_regime == "Bearish" and not (fwd_net_change &lt; 0.0):
+            if forward_regime == "Bearish" and not (fwd_net_change < 0.0):
                 continue
 
             mse = float(np.mean((target_scaled - hist_scaled) ** 2))
-            if not (mse_min &lt;= mse &lt;= mse_max):
+            if not (mse_min <= mse <= mse_max):
                 continue
 
             h_norm = hist_scaled - np.mean(hist_scaled)
             denom = target_std * float(np.std(h_norm))
-            corr = float(np.dot(target_norm, h_norm) / (t_bars * denom)) if denom &gt; 1e-12 else 0.0
-            if not (corr_min &lt;= corr &lt;= corr_max):
+            corr = float(np.dot(target_norm, h_norm) / (t_bars * denom)) if denom > 1e-12 else 0.0
+            if not (corr_min <= corr <= corr_max):
                 continue
 
-            f_tag = "Bullish" if fwd_net_change &gt; 0 else ("Bearish" if fwd_net_change &lt; 0 else "Flat")
+            f_tag = "Bullish" if fwd_net_change > 0 else ("Bearish" if fwd_net_change < 0 else "Flat")
             candidates.append((mse, corr, i, i + t_bars, history_dates[i].strftime("%Y-%m-%d %H:%M"), f_tag, fwd_net_change))
 
     if not candidates:
@@ -548,9 +548,9 @@ def compute_fractal_projection(
     candidates.sort(key=lambda x: x[0])
     unique_matches = []
     for mse_val, corr_val, s_idx, e_idx, d_str, f_tag, fwd_chg in candidates:
-        if not any(max(s_idx, es - gap_bars_num) &lt; min(e_idx, ee + gap_bars_num) for _, _, es, ee, _, _, _ in unique_matches):
+        if not any(max(s_idx, es - gap_bars_num) < min(e_idx, ee + gap_bars_num) for _, _, es, ee, _, _, _ in unique_matches):
             unique_matches.append((mse_val, corr_val, s_idx, e_idx, d_str, f_tag, fwd_chg))
-        if len(unique_matches) &gt;= int(num_fractals_num):
+        if len(unique_matches) >= int(num_fractals_num):
             break
 
     all_scaled_paths = []
@@ -588,7 +588,7 @@ def compute_fractal_projection(
 
 
 # ==============================================================================
-# TECHNICAL INDICATORS, EQUATION ENGINE &amp; [0, 1] RISK SCORE
+# TECHNICAL INDICATORS, EQUATION ENGINE & [0, 1] RISK SCORE
 # ==============================================================================
 def compute_all_technical_indicators(df, cfg):
     out = pd.DataFrame(index=df.index)
@@ -655,18 +655,18 @@ def compute_all_technical_indicators(df, cfg):
         if np.isnan(final_lower[i - 1]):
             final_lower[i - 1] = lower_b[i]
 
-        final_upper[i] = upper_b[i] if (upper_b[i] &lt; final_upper[i - 1] or c_np[i - 1] &gt; final_upper[i - 1]) else final_upper[i - 1]
-        final_lower[i] = lower_b[i] if (lower_b[i] &gt; final_lower[i - 1] or c_np[i - 1] &lt; final_lower[i - 1]) else final_lower[i - 1]
+        final_upper[i] = upper_b[i] if (upper_b[i] < final_upper[i - 1] or c_np[i - 1] > final_upper[i - 1]) else final_upper[i - 1]
+        final_lower[i] = lower_b[i] if (lower_b[i] > final_lower[i - 1] or c_np[i - 1] < final_lower[i - 1]) else final_lower[i - 1]
 
         if st_dir[i - 1] == 1:
-            if c_np[i] &lt; final_lower[i]:
+            if c_np[i] < final_lower[i]:
                 st_dir[i] = -1
                 st_line[i] = final_upper[i]
             else:
                 st_dir[i] = 1
                 st_line[i] = final_lower[i]
         else:
-            if c_np[i] &gt; final_upper[i]:
+            if c_np[i] > final_upper[i]:
                 st_dir[i] = 1
                 st_line[i] = final_lower[i]
             else:
@@ -702,8 +702,8 @@ def compute_all_technical_indicators(df, cfg):
     adx_len = cfg["adx_len"]
     up_move = high.diff()
     dn_move = -low.diff()
-    plus_dm = np.where((up_move &gt; dn_move) &amp; (up_move &gt; 0), up_move, 0.0)
-    minus_dm = np.where((dn_move &gt; up_move) &amp; (dn_move &gt; 0), dn_move, 0.0)
+    plus_dm = np.where((up_move > dn_move) & (up_move > 0), up_move, 0.0)
+    minus_dm = np.where((dn_move > up_move) & (dn_move > 0), dn_move, 0.0)
     tr_s = tr.ewm(alpha=1.0 / adx_len, adjust=False).mean().replace(0.0, np.nan)
     plus_di = 100.0 * pd.Series(plus_dm, index=df.index).ewm(alpha=1.0 / adx_len, adjust=False).mean() / tr_s
     minus_di = 100.0 * pd.Series(minus_dm, index=df.index).ewm(alpha=1.0 / adx_len, adjust=False).mean() / tr_s
@@ -719,48 +719,13 @@ def compute_all_technical_indicators(df, cfg):
     return out
 
 
-def apply_unary_transform(series, transform_name):
-    s = pd.Series(series, dtype=np.float64).replace([np.inf, -np.inf], np.nan)
-    if transform_name == "None (Raw)":
-        return s
-    if transform_name == "ln(x) [Natural Log]":
-        return np.log(s.where(s &gt; 0.0, np.nan))
-    if transform_name == "log10(x) [Base-10 Log]":
-        return np.log10(s.where(s &gt; 0.0, np.nan))
-    if transform_name == "Signed ln(1 + |x|)":
-        return np.sign(s) * np.log1p(s.abs())
-    if transform_name == "Signed log10(1 + |x|)":
-        return np.sign(s) * np.log10(1.0 + s.abs())
-    if transform_name == "sqrt(|x|)":
-        return np.sqrt(s.abs())
-    if transform_name == "1 / x [Inverse]":
-        return 1.0 / s.replace(0.0, np.nan)
-    return s
-
-
-def combine_two_series(s_a, s_b, op_name):
-    a = pd.Series(s_a, dtype=np.float64)
-    b = pd.Series(s_b, dtype=np.float64)
-    if op_name == "Add (+)":
-        return a + b
-    if op_name == "Subtract (-)":
-        return a - b
-    if op_name == "Multiply (*)":
-        return a * b
-    if op_name == "Divide (/)":
-        return a / b.replace(0.0, np.nan)
-    if op_name == "Power (A ^ B)":
-        return np.power(a.clip(lower=1e-9), b.clip(-5.0, 5.0))
-    return a
-
-
 def evaluate_custom_formula(df_ind, formula_str):
     env = {col: df_ind[col].to_numpy(dtype=np.float64) for col in df_ind.columns}
     env.update({
         "np": np,
-        "ln": lambda x: np.log(np.where(x &gt; 0, x, np.nan)),
-        "log": lambda x: np.log10(np.where(x &gt; 0, x, np.nan)),
-        "log10": lambda x: np.log10(np.where(x &gt; 0, x, np.nan)),
+        "ln": lambda x: np.log(np.where(x > 0, x, np.nan)),
+        "log": lambda x: np.log10(np.where(x > 0, x, np.nan)),
+        "log10": lambda x: np.log10(np.where(x > 0, x, np.nan)),
         "log1p": lambda x: np.log1p(np.abs(x)),
         "sqrt": lambda x: np.sqrt(np.abs(x)),
         "abs": np.abs,
@@ -816,7 +781,7 @@ def compute_distribution_summary(series, round_step=0.01):
         "mean": float(np.mean(arr)),
         "median": float(np.median(arr)),
         "mode": mode_val,
-        "std": float(np.std(arr, ddof=1)) if len(arr) &gt; 1 else 0.0,
+        "std": float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0,
         "min": float(np.min(arr)),
         "max": float(np.max(arr)),
     }
@@ -825,19 +790,19 @@ def compute_distribution_summary(series, round_step=0.01):
 def classify_market_bias(risk_val):
     if np.isnan(risk_val):
         return "Insufficient Data"
-    if risk_val &gt;= 0.80:
+    if risk_val >= 0.80:
         return "🔴 Overheated / High Risk (Bearish Reversal Watch)"
-    if risk_val &gt;= 0.60:
+    if risk_val >= 0.60:
         return "🟢 Bullish Momentum / Elevated Risk Zone"
-    if risk_val &gt;= 0.40:
+    if risk_val >= 0.40:
         return "🟡 Neutral / Balanced Regime"
-    if risk_val &gt;= 0.20:
+    if risk_val >= 0.20:
         return "🔵 Cool / Accumulation Bias Zone"
     return "🟣 Deep Oversold / Low Risk (Bullish Reversal Watch)"
 
 
 # ==============================================================================
-# STATISTICAL &amp; NUMBER SERIES HELPERS (RETURNS, STREAKS, 24H CLOCK, SERIES, MAGNETS)
+# STATISTICAL & NUMBER SERIES HELPERS (RETURNS, STREAKS, 24H CLOCK, SERIES, MAGNETS)
 # ==============================================================================
 def compute_return_stats(close_series, bins=45, round_step=0.1):
     s = pd.Series(close_series).dropna().astype(np.float64)
@@ -847,9 +812,9 @@ def compute_return_stats(close_series, bins=45, round_step=0.1):
     arr = pct_ret.to_numpy(dtype=np.float64)
     mean_v = float(np.mean(arr))
     median_v = float(np.median(arr))
-    std_v = float(np.std(arr, ddof=1)) if len(arr) &gt; 1 else 0.0
+    std_v = float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0
 
-    if std_v &gt; 1e-12 and len(arr) &gt; 2:
+    if std_v > 1e-12 and len(arr) > 2:
         z = (arr - mean_v) / std_v
         skew_v = float(np.mean(z ** 3))
         kurt_v = float(np.mean(z ** 4) - 3.0)
@@ -876,8 +841,8 @@ def compute_return_stats(close_series, bins=45, round_step=0.1):
         "std": std_v,
         "skew": skew_v,
         "kurtosis": kurt_v,
-        "bull_pct": float(np.mean(arr &gt; 0) * 100.0),
-        "bear_pct": float(np.mean(arr &lt; 0) * 100.0),
+        "bull_pct": float(np.mean(arr > 0) * 100.0),
+        "bear_pct": float(np.mean(arr < 0) * 100.0),
     }
 
 
@@ -886,12 +851,12 @@ def analyze_candle_streaks_and_forward_bias(df, target_streak_len=5, fwd_horizon
     n = len(work)
     h_len = max(1, int(fwd_horizon))
     t_len = max(1, int(target_streak_len))
-    if n &lt; t_len + h_len + 2:
+    if n < t_len + h_len + 2:
         return None
 
     opens = work["open"].to_numpy(dtype=np.float64)
     closes = work["close"].to_numpy(dtype=np.float64)
-    dirs = np.where(closes &gt; opens, 1, np.where(closes &lt; opens, -1, 0))
+    dirs = np.where(closes > opens, 1, np.where(closes < opens, -1, 0))
 
     runs = []
     start_i = 0
@@ -915,16 +880,16 @@ def analyze_candle_streaks_and_forward_bias(df, target_streak_len=5, fwd_horizon
         for r_dir, _, end_idx, r_len in runs:
             after_idx = end_idx + 1
             fwd_end = end_idx + h_len
-            if after_idx &gt;= n or fwd_end &gt;= n:
+            if after_idx >= n or fwd_end >= n:
                 continue
             fwd_pct = ((closes[fwd_end] - closes[end_idx]) / closes[end_idx]) * 100.0
             next_dir = dirs[after_idx]
 
-            if r_dir == 1 and r_len &gt;= k:
+            if r_dir == 1 and r_len >= k:
                 bull_fwd_rets.append(fwd_pct)
                 if next_dir == -1:
                     bull_next_red += 1
-            elif r_dir == -1 and r_len &gt;= k:
+            elif r_dir == -1 and r_len >= k:
                 bear_fwd_rets.append(fwd_pct)
                 if next_dir == 1:
                     bear_next_green += 1
@@ -932,7 +897,7 @@ def analyze_candle_streaks_and_forward_bias(df, target_streak_len=5, fwd_horizon
         b_tot = len(bull_fwd_rets)
         d_tot = len(bear_fwd_rets)
         summary_rows.append({
-            "Streak (≥N)": k,
+            "Streak (>=N)": k,
             "Bull Runs": b_tot,
             "Next Red %": round((bull_next_red / b_tot) * 100.0, 1) if b_tot else 0.0,
             f"Avg +{h_len}b After Bull (%)": round(float(np.mean(bull_fwd_rets)), 3) if b_tot else 0.0,
@@ -947,19 +912,19 @@ def analyze_candle_streaks_and_forward_bias(df, target_streak_len=5, fwd_horizon
         dn_c = 0
         for r_dir, _, end_idx, r_len in runs:
             fwd_end = end_idx + h_len
-            if r_dir != req_dir or fwd_end &gt;= n:
+            if r_dir != req_dir or fwd_end >= n:
                 continue
-            cond = (r_len == t_len) if exact else (r_len &gt;= t_len)
+            cond = (r_len == t_len) if exact else (r_len >= t_len)
             if cond:
                 chg = ((closes[fwd_end] - closes[end_idx]) / closes[end_idx]) * 100.0
                 fwd_list.append(chg)
-                if chg &gt; 0:
+                if chg > 0:
                     up_c += 1
-                elif chg &lt; 0:
+                elif chg < 0:
                     dn_c += 1
         cnt = len(fwd_list)
         avg_c = float(np.mean(fwd_list)) if cnt else 0.0
-        bias = "Bullish Bias" if avg_c &gt; 0.05 else ("Bearish Bias" if avg_c &lt; -0.05 else "Neutral / Mixed")
+        bias = "Bullish Bias" if avg_c > 0.05 else ("Bearish Bias" if avg_c < -0.05 else "Neutral / Mixed")
         return {
             "n": cnt,
             "avg_pct": avg_c,
@@ -1013,8 +978,8 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
         size = 2 * win + 1
         h_s = work["high"]
         l_s = work["low"]
-        ph_mask = (h_s == h_s.rolling(size, center=True).max()) &amp; h_s.notna()
-        pl_mask = (l_s == l_s.rolling(size, center=True).min()) &amp; l_s.notna()
+        ph_mask = (h_s == h_s.rolling(size, center=True).max()) & h_s.notna()
+        pl_mask = (l_s == l_s.rolling(size, center=True).min()) & l_s.notna()
         return work.index[ph_mask.to_numpy(dtype=bool)], work.index[pl_mask.to_numpy(dtype=bool)]
 
     sh_i, sl_i = _fast_pivots(w_s)
@@ -1030,9 +995,9 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
         d_bot_n = int((daily_bot_idx.hour == int(target_hour)).sum()) if len(daily_bot_idx) else 0
         s_piv_n = int((sh_i.hour == int(target_hour)).sum() + (sl_i.hour == int(target_hour)).sum())
 
-        if d_top_n &gt; d_bot_n * 1.15:
+        if d_top_n > d_bot_n * 1.15:
             role = "Top Maker Lean"
-        elif d_bot_n &gt; d_top_n * 1.15:
+        elif d_bot_n > d_top_n * 1.15:
             role = "Bottom Maker Lean"
         else:
             role = "Pivot / Balanced"
@@ -1043,9 +1008,9 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
             "mean": float(np.mean(arr)),
             "median": float(np.median(arr)),
             "mode": float(mode_vc.index[0]) if not mode_vc.empty else float(np.median(arr)),
-            "std": float(np.std(arr, ddof=1)) if len(arr) &gt; 1 else 0.0,
-            "bull_pct": float(np.mean(arr &gt; 0) * 100.0),
-            "bear_pct": float(np.mean(arr &lt; 0) * 100.0),
+            "std": float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0,
+            "bull_pct": float(np.mean(arr > 0) * 100.0),
+            "bear_pct": float(np.mean(arr < 0) * 100.0),
             "daily_tops": d_top_n,
             "daily_bots": d_bot_n,
             "short_pivots": s_piv_n,
@@ -1098,14 +1063,14 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
 
 def _fib_up_to(max_n):
     seq = [1, 1]
-    while seq[-1] + seq[-2] &lt;= max_n:
+    while seq[-1] + seq[-2] <= max_n:
         seq.append(seq[-1] + seq[-2])
     return seq
 
 
 def _lucas_up_to(max_n):
     seq = [2, 1]
-    while seq[-1] + seq[-2] &lt;= max_n:
+    while seq[-1] + seq[-2] <= max_n:
         seq.append(seq[-1] + seq[-2])
     return seq
 
@@ -1113,14 +1078,14 @@ def _lucas_up_to(max_n):
 def evaluate_number_series(close_series, model_name="Fibonacci"):
     arr = np.asarray(close_series, dtype=np.float64)
     n = len(arr)
-    if n &lt; 10:
+    if n < 10:
         return pd.DataFrame()
 
     limit = min(144, n // 2)
     if model_name == "Fibonacci":
-        lags = [x for x in _fib_up_to(limit) if 1 &lt;= x &lt; n]
+        lags = [x for x in _fib_up_to(limit) if 1 <= x < n]
     elif model_name == "Lucas":
-        lags = [x for x in _lucas_up_to(limit) if 1 &lt;= x &lt; n]
+        lags = [x for x in _lucas_up_to(limit) if 1 <= x < n]
     else:
         lags = [x for x in range(2, limit + 1) if all(x % d != 0 for d in range(2, int(x ** 0.5) + 1))]
 
@@ -1133,17 +1098,17 @@ def evaluate_number_series(close_series, model_name="Fibonacci"):
         out_rows.append({
             "Lag Step": f"+{lag} bars ({model_name})",
             "Samples (n)": int(len(chg)),
-            "Positive %": round(float(np.mean(chg &gt; 0) * 100.0), 2),
+            "Positive %": round(float(np.mean(chg > 0) * 100.0), 2),
             "Mean Shift (%)": round(float(np.mean(chg)), 3),
             "Median Shift (%)": round(float(np.median(chg)), 3),
-            "Std Dev (%)": round(float(np.std(chg, ddof=1)), 3) if len(chg) &gt; 1 else 0.0,
+            "Std Dev (%)": round(float(np.std(chg, ddof=1)), 3) if len(chg) > 1 else 0.0,
         })
     return pd.DataFrame(out_rows)
 
 
 def analyze_price_level_magnet(df, price_level, tol_pct=0.5, pivot_win=3):
     work = df.dropna(subset=["high", "low", "close"]).copy()
-    if work.empty or price_level &lt;= 0:
+    if work.empty or price_level <= 0:
         return None
 
     lvl = float(price_level)
@@ -1156,9 +1121,9 @@ def analyze_price_level_magnet(df, price_level, tol_pct=0.5, pivot_win=3):
     closes = work["close"].to_numpy(dtype=np.float64)
     n = len(work)
 
-    tagged = (highs &gt;= low_b) &amp; (lows &lt;= high_b)
-    closed_in_band = (closes &gt;= low_b) &amp; (closes &lt;= high_b)
-    crossings = int(np.sum((closes[:-1] &gt; lvl) != (closes[1:] &gt; lvl))) if n &gt; 1 else 0
+    tagged = (highs >= low_b) & (lows <= high_b)
+    closed_in_band = (closes >= low_b) & (closes <= high_b)
+    crossings = int(np.sum((closes[:-1] > lvl) != (closes[1:] > lvl))) if n > 1 else 0
 
     pw = max(1, int(pivot_win))
     size = 2 * pw + 1
@@ -1167,33 +1132,33 @@ def analyze_price_level_magnet(df, price_level, tol_pct=0.5, pivot_win=3):
         | (work["low"] == work["low"].rolling(size, center=True).min())
     ).fillna(False).to_numpy(dtype=bool)
 
-    piv_tags = int(np.sum(tagged &amp; piv_mask))
+    piv_tags = int(np.sum(tagged & piv_mask))
 
     sup_bounces = 0
     res_rejects = 0
     for i in range(n - 1):
         if not tagged[i]:
             continue
-        if lows[i] &lt;= lvl and closes[i + 1] &gt; closes[i]:
+        if lows[i] <= lvl and closes[i + 1] > closes[i]:
             sup_bounces += 1
-        if highs[i] &gt;= lvl and closes[i + 1] &lt; closes[i]:
+        if highs[i] >= lvl and closes[i + 1] < closes[i]:
             res_rejects += 1
 
     tag_n = int(np.sum(tagged))
     close_n = int(np.sum(closed_in_band))
-    magnet_pct = (tag_n / n) * 100.0 if n &gt; 0 else 0.0
+    magnet_pct = (tag_n / n) * 100.0 if n > 0 else 0.0
 
     pool = np.concatenate([closes, highs[piv_mask], lows[piv_mask]])
-    pool = pool[pool &gt; 0]
+    pool = pool[pool > 0]
     magnet_table = []
-    if pool.size &gt; 0:
+    if pool.size > 0:
         step = max(float(np.median(pool)) * (float(tol_pct) / 100.0) * 2.0, 1.0)
         vc = pd.Series(np.round(pool / step) * step).value_counts().head(8)
         for p_val, _ in vc.items():
             pf = float(p_val)
             hb = pf * (float(tol_pct) / 100.0)
-            t_c = int(np.sum((highs &gt;= pf - hb) &amp; (lows &lt;= pf + hb)))
-            c_c = int(np.sum((closes &gt;= pf - hb) &amp; (closes &lt;= pf + hb)))
+            t_c = int(np.sum((highs >= pf - hb) & (lows <= pf + hb)))
+            c_c = int(np.sum((closes >= pf - hb) & (closes <= pf + hb)))
             magnet_table.append({
                 "Magnet ($)": round(pf, 2),
                 "Band": f"±{tol_pct:.2f}%",
@@ -1220,7 +1185,7 @@ def analyze_price_level_magnet(df, price_level, tol_pct=0.5, pivot_win=3):
 
 
 # ==============================================================================
-# LOAD DATA &amp; PRECOMPUTE INDICATORS
+# LOAD DATA & PRECOMPUTE INDICATORS
 # ==============================================================================
 df_btc = load_btc_data(tf_choice, active_data_url)
 if df_btc is None or df_btc.empty:
@@ -1273,23 +1238,23 @@ snap3.metric("RSI (Latest)", f"{float(df_ind['RSI'].iloc[-1]):.1f}" if pd.notna(
 snap4.metric("T-VWAP", f"${float(df_ind['T_VWAP'].iloc[-1]):,.2f}" if pd.notna(df_ind["T_VWAP"].iloc[-1]) else "N/A")
 
 # ==============================================================================
-# MAIN WORKSPACE TABS (CLEAN, MODULAR &amp; EASY TO NAVIGATE)
+# MAIN WORKSPACE TABS (CLEAN, MODULAR & EASY TO NAVIGATE)
 # ==============================================================================
 tab_all_in_one, tab_fractals, tab_stats, tab_technicals = st.tabs([
-    "🎛️ All-In-One Compute &amp; Master Chart",
+    "🎛️ All-In-One Compute & Master Chart",
     "🌀 Fractal Engine",
-    "📊 Statistics &amp; Number Series",
-    "⚡ Technicals &amp; [0–1] Risk Score",
+    "📊 Statistics & Number Series",
+    "⚡ Technicals & [0–1] Risk Score",
 ])
 
 # ------------------------------------------------------------------------------
-# TAB 1: ALL-IN-ONE COMPUTE &amp; MASTER OVERLAY CHART
+# TAB 1: ALL-IN-ONE COMPUTE & MASTER OVERLAY CHART
 # ------------------------------------------------------------------------------
 with tab_all_in_one:
     st.markdown(
         """
         <div class="hrf-guide-card">
-            <strong>Master Compute &amp; Overlay Studio:</strong> Combine <strong>BTC Price</strong>, <strong>Technical Indicators</strong> (T-VWAP, VWAP, SuperTrend, SMA/EMA/HMA, Bollinger Bands), <strong>Statistical &amp; Rolling Lines</strong>, <strong>Fractal Projections</strong>, and <strong>Custom Math / Log Equations</strong> on one unified chart.
+            <strong>Master Compute & Overlay Studio:</strong> Combine <strong>BTC Price</strong>, <strong>Technical Indicators</strong> (T-VWAP, VWAP, SuperTrend, SMA/EMA/HMA, Bollinger Bands), <strong>Statistical & Rolling Lines</strong>, <strong>Fractal Projections</strong>, and <strong>Custom Math / Log Equations</strong> on one unified chart.
         </div>
         """,
         unsafe_allow_html=True,
@@ -1312,7 +1277,7 @@ with tab_all_in_one:
         )
 
     ov_cols = st.multiselect(
-        "Price-Scale Technical &amp; Statistical Overlays",
+        "Price-Scale Technical & Statistical Overlays",
         options=["SMA", "EMA", "WMA", "HMA", "T_VWAP", "VWAP", "SuperTrend", "BB_Upper", "BB_Lower"],
         default=["T_VWAP", "SuperTrend", "EMA"],
     )
@@ -1327,7 +1292,6 @@ with tab_all_in_one:
     with chk4:
         show_formula_panel = st.checkbox("Include Custom Compute Panel", value=True)
 
-    # Compute formula series
     try:
         custom_series = evaluate_custom_formula(df_ind, master_formula)
     except Exception as f_err:
@@ -1337,7 +1301,6 @@ with tab_all_in_one:
     custom_roll = custom_series.rolling(int(master_roll_w), min_periods=1).mean()
     price_roll = df_ind["Close"].rolling(int(master_roll_w), min_periods=1).mean()
 
-    # Composite [0, 1] risk score from core momentum/trend/stretch metrics
     risk_candidates = [c for c in ["RSI", "BB_PctB", "Stoch_K", "CCI", "ROC", "Price_vs_TVWAP_Pct"] if c in df_ind.columns]
     norm_stack = pd.DataFrame(index=df_ind.index)
     for col in risk_candidates:
@@ -1348,7 +1311,6 @@ with tab_all_in_one:
     comp_risk_mean = norm_stack.mean(axis=1)
     comp_risk_roll = comp_risk_mean.rolling(int(master_roll_w), min_periods=1).mean()
 
-    # Fractal projection for master view
     frac_master = None
     if show_fractal_panel:
         frac_master = compute_fractal_projection(
@@ -1371,7 +1333,6 @@ with tab_all_in_one:
             ov_ends_str="",
         )
 
-    # Metrics row for Custom Compute &amp; Composite Risk
     c_stats = compute_distribution_summary(custom_series, round_step=0.01)
     latest_risk = float(comp_risk_roll.iloc[-1]) if pd.notna(comp_risk_roll.iloc[-1]) else np.nan
     km1, km2, km3, km4, km5 = st.columns(5)
@@ -1381,7 +1342,6 @@ with tab_all_in_one:
     km4.metric("Risk Score [0–1]", f"{latest_risk:.3f}" if pd.notna(latest_risk) else "N/A")
     km5.metric("Bias Regime", classify_market_bias(latest_risk).split(" (")[0])
 
-    # Build Master Multi-Row Plotly Figure
     panel_specs = ["Price + Overlays"]
     if show_formula_panel:
         panel_specs.append("Custom Compute")
@@ -1391,7 +1351,7 @@ with tab_all_in_one:
         panel_specs.append("Fractal Projection (%)")
 
     n_rows = len(panel_specs)
-    row_heights = [0.44] + [round(0.56 / max(1, n_rows - 1), 3)] * (n_rows - 1) if n_rows &gt; 1 else [1.0]
+    row_heights = [0.44] + [round(0.56 / max(1, n_rows - 1), 3)] * (n_rows - 1) if n_rows > 1 else [1.0]
 
     fig_master = make_subplots(
         rows=n_rows,
@@ -1571,7 +1531,7 @@ with tab_fractals:
         mean_p = frac_out["mean_path"]
         std_p = frac_out["std_path"]
         if iso_clean in {"all", "mean"}:
-            if s_bands_in &gt; 0:
+            if s_bands_in > 0:
                 ax1.fill_between(
                     range(len(mean_p)),
                     mean_p - (std_p * float(s_bands_in)),
@@ -1609,13 +1569,13 @@ with tab_fractals:
 
 
 # ------------------------------------------------------------------------------
-# TAB 3: STATISTICS, CANDLE STREAKS, 24H CLOCK, NUMBER SERIES &amp; MAGNETS
+# TAB 3: STATISTICS, CANDLE STREAKS, 24H CLOCK, NUMBER SERIES & MAGNETS
 # ------------------------------------------------------------------------------
 with tab_stats:
     st.markdown(
         """
         <div class="hrf-guide-card">
-            <strong>Statistical &amp; Number Series Lab:</strong> Inspect return distributions, bullish/bearish candle streaks with forward bias, 24-hour clock / minute / day pivot rankings, Fibonacci/Lucas/Prime lags, and recurring historical price magnets.
+            <strong>Statistical & Number Series Lab:</strong> Inspect return distributions, bullish/bearish candle streaks with forward bias, 24-hour clock / minute / day pivot rankings, Fibonacci/Lucas/Prime lags, and recurring historical price magnets.
         </div>
         """,
         unsafe_allow_html=True,
@@ -1635,8 +1595,7 @@ with tab_stats:
         s_price_lvl = st.number_input("Target Price Magnet ($)", min_value=0.01, max_value=5000000.0, value=60000.0, step=100.0)
         s_tol_pct = st.number_input("Magnet Band (±%)", min_value=0.01, max_value=10.0, value=0.50, step=0.05)
 
-    # 3A. Return Stats &amp; Histogram
-    st.subheader(f"Return Distribution &amp; Histogram ({tf_choice})")
+    st.subheader(f"Return Distribution & Histogram ({tf_choice})")
     r_stats = compute_return_stats(close_btc, bins=s_bins, round_step=s_round)
     if r_stats:
         rm1, rm2, rm3, rm4 = st.columns(4)
@@ -1657,19 +1616,17 @@ with tab_stats:
         st.pyplot(fig_rh)
         plt.close(fig_rh)
 
-    # 3B. Candle Streaks &amp; Forward Bias
-    st.subheader(f"Bullish &amp; Bearish Candle Streaks + Forward Bias (+{int(s_fwd_h)} Bars)")
+    st.subheader(f"Bullish & Bearish Candle Streaks + Forward Bias (+{int(s_fwd_h)} Bars)")
     st_res = analyze_candle_streaks_and_forward_bias(df_btc, target_streak_len=int(s_streak_n), fwd_horizon=int(s_fwd_h))
     if st_res:
         sm1, sm2, sm3, sm4 = st.columns(4)
         sm1.metric("Active Streak", st_res["curr_streak_text"])
         sm2.metric("Max / Avg Bull Run", f"{st_res['max_bull_streak']} / {st_res['avg_bull_streak']}")
         sm3.metric("Max / Avg Bear Run", f"{st_res['max_bear_streak']} / {st_res['avg_bear_streak']}")
-        sm4.metric(f"After ≥{int(s_streak_n)} Bull (+{int(s_fwd_h)}b)", f"{st_res['bull_ge_bias']['avg_pct']:+.3f}% ({st_res['bull_ge_bias']['bias']})")
+        sm4.metric(f"After >={int(s_streak_n)} Bull (+{int(s_fwd_h)}b)", f"{st_res['bull_ge_bias']['avg_pct']:+.3f}% ({st_res['bull_ge_bias']['bias']})")
         st.dataframe(st_res["table_df"], use_container_width=True)
 
-    # 3C. 24-Hour Clock &amp; Pivot Rankings
-    st.subheader(f"24-Hour Clock Inspector (Hour {int(s_clock_hr):02d}) &amp; Top/Bottom/Pivot Rankings")
+    st.subheader(f"24-Hour Clock Inspector (Hour {int(s_clock_hr):02d}) & Top/Bottom/Pivot Rankings")
     clk_res = analyze_clock_and_pivots(df_btc, target_hour=int(s_clock_hr), pivot_win=int(s_piv_win))
     if clk_res and clk_res["hr_info"]:
         hi = clk_res["hr_info"]
@@ -1680,15 +1637,13 @@ with tab_stats:
         cm4.metric(f"Hour {hi['hour']:02d} Role", hi["role"])
         st.dataframe(clk_res["rank_df"], use_container_width=True)
 
-    # 3D. Number Series Models
     st.subheader("Number Series Lag Analysis")
     ns_model = st.selectbox("Number Series Sequence", ["Fibonacci", "Lucas", "Prime Lags"], index=0)
     ns_df = evaluate_number_series(close_btc.to_numpy(dtype=np.float64), model_name=ns_model)
     if not ns_df.empty:
         st.dataframe(ns_df, use_container_width=True)
 
-    # 3E. Price Level Magnet &amp; Support/Resistance Tracker
-    st.subheader(f"BTC Price Magnet &amp; S/R Tracker: ${s_price_lvl:,.2f} (±{s_tol_pct:.2f}%)")
+    st.subheader(f"BTC Price Magnet & S/R Tracker: ${s_price_lvl:,.2f} (±{s_tol_pct:.2f}%)")
     mag_res = analyze_price_level_magnet(df_btc, price_level=float(s_price_lvl), tol_pct=float(s_tol_pct), pivot_win=int(s_piv_win))
     if mag_res:
         pm1, pm2, pm3, pm4 = st.columns(4)
@@ -1701,13 +1656,13 @@ with tab_stats:
 
 
 # ------------------------------------------------------------------------------
-# TAB 4: TECHNICAL INDICATORS &amp; [0–1] RISK SCORE ENGINE
+# TAB 4: TECHNICAL INDICATORS & [0–1] RISK SCORE ENGINE
 # ------------------------------------------------------------------------------
 with tab_technicals:
     st.markdown(
         """
         <div class="hrf-guide-card">
-            <strong>Technical Indicator Suite &amp; [0–1] Risk Score:</strong> Normalizes momentum, trend, and stretch indicators into a [0–1] risk score and aggregates Mean, Median, Mode, and Rolling Average to classify market bias.
+            <strong>Technical Indicator Suite & [0–1] Risk Score:</strong> Normalizes momentum, trend, and stretch indicators into a [0–1] risk score and aggregates Mean, Median, Mode, and Rolling Average to classify market bias.
         </div>
         """,
         unsafe_allow_html=True,
