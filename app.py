@@ -99,10 +99,10 @@ st.markdown(
     """
     <div class="hrf-hero">
         <span class="hrf-chip">MODEL BY HRF</span>
-        <span class="hrf-chip">FRACTALS + STATS + TECHNICALS + COMPOSITE CHART</span>
+        <span class="hrf-chip">FRACTALS + STATS + TECHNICALS + MANUAL OVERRIDES</span>
         <h1 style="margin: 8px 0 4px 0; font-size: 1.85rem; color: #f8fafc;">⚡ HRF QUANT COMMAND STUDIO</h1>
         <p style="margin: 0; color: #94a3b8; font-size: 0.95rem;">
-            Unified Bitcoin Fractal Matcher, Return & Streak Statistics, Vectorized Technical Indicators, [0–1] Risk Bias & All-In-One Compute Canvas.
+            Unified Bitcoin Fractal Matcher, Return & Streak Statistics, Vectorized Technical Indicators, [0–1] Risk Bias & Custom Compute Canvas.
         </p>
     </div>
     """,
@@ -588,7 +588,7 @@ def compute_fractal_projection(
 
 
 # ==============================================================================
-# TECHNICAL INDICATORS, EQUATION ENGINE & [0, 1] RISK SCORE
+# TECHNICAL INDICATORS, MANUAL OVERRIDES, EQUATION ENGINE & [0, 1] RISK SCORE
 # ==============================================================================
 def compute_all_technical_indicators(df, cfg):
     out = pd.DataFrame(index=df.index)
@@ -719,6 +719,15 @@ def compute_all_technical_indicators(df, cfg):
     return out
 
 
+def apply_manual_overrides(df_ind, manual_cols_map, manual_const_val):
+    out = df_ind.copy()
+    for col_name, manual_val in manual_cols_map.items():
+        if col_name in out.columns and manual_val is not None:
+            out[col_name] = float(manual_val)
+    out["Manual_Constant"] = float(manual_const_val)
+    return out
+
+
 def evaluate_custom_formula(df_ind, formula_str):
     env = {col: df_ind[col].to_numpy(dtype=np.float64) for col in df_ind.columns}
     env.update({
@@ -746,6 +755,10 @@ def evaluate_custom_formula(df_ind, formula_str):
 
 def normalize_series_0_to_1(series, method="Rolling Min-Max", lookback=200):
     s = pd.Series(series, dtype=np.float64).replace([np.inf, -np.inf], np.nan)
+    if s.dropna().nunique() <= 1 and s.notna().any():
+        val = float(s.dropna().iloc[-1])
+        return pd.Series(np.clip(val, 0.0, 1.0), index=s.index, dtype=np.float64)
+
     if method == "Rolling Min-Max":
         w = max(10, int(lookback))
         r_min = s.rolling(w, min_periods=max(5, w // 4)).min()
@@ -956,6 +969,14 @@ def analyze_candle_streaks_and_forward_bias(df, target_streak_len=5, fwd_horizon
     }
 
 
+def _to_dt_index(series_or_idx):
+    dt_s = pd.to_datetime(series_or_idx, errors="coerce")
+    if isinstance(dt_s, pd.Series):
+        dt_s = dt_s.dropna()
+        return pd.DatetimeIndex(dt_s.to_numpy())
+    return pd.DatetimeIndex(dt_s).dropna()
+
+
 def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
     work = df.dropna(subset=["high", "low", "close"]).copy()
     if work.empty or not isinstance(work.index, pd.DatetimeIndex):
@@ -967,8 +988,10 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
     work["dow"] = work.index.day_name()
     work["day_key"] = work.index.date
 
-    daily_top_idx = work.groupby("day_key", sort=False)["high"].idxmax().dropna()
-    daily_bot_idx = work.groupby("day_key", sort=False)["low"].idxmin().dropna()
+    daily_top_raw = work.groupby("day_key", sort=False)["high"].idxmax().dropna()
+    daily_bot_raw = work.groupby("day_key", sort=False)["low"].idxmin().dropna()
+    daily_top_idx = _to_dt_index(daily_top_raw)
+    daily_bot_idx = _to_dt_index(daily_bot_raw)
 
     w_s = max(2, int(pivot_win))
     w_m = max(4, int(pivot_win) * 2)
@@ -980,7 +1003,7 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
         l_s = work["low"]
         ph_mask = (h_s == h_s.rolling(size, center=True).max()) & h_s.notna()
         pl_mask = (l_s == l_s.rolling(size, center=True).min()) & l_s.notna()
-        return work.index[ph_mask.to_numpy(dtype=bool)], work.index[pl_mask.to_numpy(dtype=bool)]
+        return _to_dt_index(work.index[ph_mask.to_numpy(dtype=bool)]), _to_dt_index(work.index[pl_mask.to_numpy(dtype=bool)])
 
     sh_i, sl_i = _fast_pivots(w_s)
     mh_i, ml_i = _fast_pivots(w_m)
@@ -1050,11 +1073,11 @@ def analyze_clock_and_pivots(df, target_hour=21, pivot_win=5):
         },
         {
             "Window": "Daily High/Low",
-            "Top Hours": ", ".join([f"{k} ({v})" for k, v in daily_top_idx.hour.value_counts().head(3).items()]) if len(daily_top_idx) else "N/A",
-            "Bottom Hours": ", ".join([f"{k} ({v})" for k, v in daily_bot_idx.hour.value_counts().head(3).items()]) if len(daily_bot_idx) else "N/A",
-            "Top Minutes": ", ".join([f"{k} ({v})" for k, v in daily_top_idx.minute.value_counts().head(3).items()]) if len(daily_top_idx) else "N/A",
-            "Bottom Minutes": ", ".join([f"{k} ({v})" for k, v in daily_bot_idx.minute.value_counts().head(3).items()]) if len(daily_bot_idx) else "N/A",
-            "Top Days": ", ".join([f"{k} ({v})" for k, v in daily_top_idx.day_name().value_counts().head(2).items()]) if len(daily_top_idx) else "N/A",
+            "Top Hours": _fmt_top(daily_top_idx, "hour"),
+            "Bottom Hours": _fmt_top(daily_bot_idx, "hour"),
+            "Top Minutes": _fmt_top(daily_top_idx, "minute"),
+            "Bottom Minutes": _fmt_top(daily_bot_idx, "minute"),
+            "Top Days": _fmt_top(daily_top_idx, "day_name", 2),
         },
     ]
 
@@ -1185,14 +1208,14 @@ def analyze_price_level_magnet(df, price_level, tol_pct=0.5, pivot_win=3):
 
 
 # ==============================================================================
-# LOAD DATA & PRECOMPUTE INDICATORS
+# LOAD DATA & PRECOMPUTE INDICATORS + MANUAL VALUE OVERRIDES
 # ==============================================================================
 df_btc = load_btc_data(tf_choice, active_data_url)
 if df_btc is None or df_btc.empty:
     st.error("❌ Unable to load Bitcoin OHLCV data. Check your internet connection or data link.")
     st.stop()
 
-with st.sidebar.expander("⚙️ Technical Indicator Lengths", expanded=False):
+with st.sidebar.expander("⚙️ Indicator Lengths (Manual)", expanded=False):
     p1, p2 = st.columns(2)
     with p1:
         sma_len = st.number_input("SMA", min_value=2, max_value=500, value=20, step=1)
@@ -1217,6 +1240,24 @@ with st.sidebar.expander("⚙️ Technical Indicator Lengths", expanded=False):
         adx_len = st.number_input("ADX", min_value=2, max_value=200, value=14, step=1)
         roc_len = st.number_input("ROC", min_value=1, max_value=200, value=12, step=1)
 
+with st.sidebar.expander("✍️ Manual Indicator Value Overrides", expanded=False):
+    st.caption("Pick any indicator and set a manual number to override its values or use `Manual_Constant` in formulas.")
+    override_cols_pick = st.multiselect(
+        "Override Indicators Manually",
+        options=["RSI", "T_VWAP", "VWAP", "SuperTrend", "SMA", "EMA", "ATR_Pct", "BB_PctB", "Stoch_K", "CCI", "ADX", "ROC"],
+        default=[],
+    )
+    manual_overrides_map = {}
+    for o_col in override_cols_pick:
+        manual_overrides_map[o_col] = st.number_input(
+            f"Manual Value for {o_col}",
+            value=0.0,
+            step=0.5,
+            format="%.4f",
+            key=f"man_val_{o_col}",
+        )
+    manual_const_input = st.number_input("Manual Constant (`Manual_Constant`)", value=1.0, step=0.1, format="%.4f")
+
 ind_cfg = {
     "sma_len": int(sma_len), "ema_len": int(ema_len), "wma_len": int(wma_len),
     "tvwap_len": int(tvwap_len), "bb_len": int(bb_len), "bb_std": float(bb_std),
@@ -1226,7 +1267,8 @@ ind_cfg = {
     "roc_len": int(roc_len),
 }
 
-df_ind = compute_all_technical_indicators(df_btc, ind_cfg)
+df_ind_raw = compute_all_technical_indicators(df_btc, ind_cfg)
+df_ind = apply_manual_overrides(df_ind_raw, manual_overrides_map, manual_const_input)
 all_ind_cols = list(df_ind.columns)
 close_btc = df_btc["close"].dropna()
 
