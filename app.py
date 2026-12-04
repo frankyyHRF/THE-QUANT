@@ -10,16 +10,16 @@ from plotly.subplots import make_subplots
 import requests
 
 # ==============================================================================
-# DEFAULT PARQUET / DATA LINK (PASTE YOUR LINK HERE WHEN READY)
+# DEFAULT PARQUET / DATA LINK
 # ==============================================================================
-DEFAULT_DATA_URL = ""
+DEFAULT_DATA_URL = "https://drive.google.com/file/d/1IR5E97VSLsR9B3F_R0oAihl3IRjoIVPn/view?usp=drive_link"
 
 # ==============================================================================
-# PAGE CONFIG & FUTURISTIC QUANT THEME
+# PAGE CONFIG & INSTITUTIONAL QUANT THEME
 # ==============================================================================
 st.set_page_config(
-    page_title="HRF Quant Command Studio",
-    page_icon="⚡",
+    page_title="HRF Quant Studio",
+    page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -27,68 +27,70 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
     .stApp {
-        background: radial-gradient(circle at 12% 0%, #141830 0%, #090b12 48%, #06070c 100%);
-        color: #eef2ff;
-        font-family: 'Space Grotesk', sans-serif;
+        background: linear-gradient(180deg, #0b0f17 0%, #0e1420 55%, #090d14 100%);
+        color: #e6edf7;
+        font-family: 'Inter', sans-serif;
     }
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0d101d 0%, #090b13 100%);
-        border-right: 1px solid rgba(0, 245, 212, 0.16);
+        background: #0a0e16;
+        border-right: 1px solid rgba(148, 163, 184, 0.14);
     }
     h1, h2, h3, h4, p, label, span, div {
-        font-family: 'Space Grotesk', sans-serif;
+        font-family: 'Inter', sans-serif;
     }
     code, pre, [data-testid="stMetricValue"] {
         font-family: 'JetBrains Mono', monospace !important;
     }
-    .hrf-hero {
-        background: linear-gradient(125deg, rgba(0, 245, 212, 0.11), rgba(139, 92, 246, 0.12) 55%, rgba(15, 23, 42, 0.85));
-        border: 1px solid rgba(0, 245, 212, 0.24);
-        border-radius: 14px;
-        padding: 18px 22px;
-        margin-bottom: 14px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-    .hrf-chip {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        background: rgba(0, 245, 212, 0.14);
-        color: #00f5d4;
-        border: 1px solid rgba(0, 245, 212, 0.35);
-        margin-right: 8px;
-    }
-    .hrf-guide-card {
-        background: rgba(17, 22, 38, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.18);
+    .hrf-header {
+        background: linear-gradient(135deg, rgba(20, 29, 46, 0.95) 0%, rgba(15, 22, 36, 0.95) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.22);
         border-radius: 12px;
-        padding: 12px 16px;
+        padding: 16px 22px;
+        margin-bottom: 14px;
+    }
+    .hrf-badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        background: rgba(56, 189, 248, 0.12);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        margin-right: 6px;
+    }
+    .hrf-panel-note {
+        background: rgba(15, 23, 42, 0.72);
+        border-left: 3px solid #38bdf8;
+        border-radius: 0 8px 8px 0;
+        padding: 10px 14px;
         margin-bottom: 12px;
         color: #cbd5e1;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
     }
     [data-testid="stMetric"] {
-        background: rgba(16, 21, 36, 0.82);
-        border: 1px solid rgba(139, 92, 246, 0.24);
-        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 10px;
         padding: 10px 14px;
     }
     div.stButton > button:first-child {
-        background: linear-gradient(90deg, #00d2b8 0%, #7c3aed 100%);
-        color: #ffffff;
-        border: none;
-        border-radius: 9px;
-        font-weight: 700;
-        padding: 0.45rem 0.9rem;
+        background: #1e293b;
+        color: #f1f5f9;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 0.42rem 0.85rem;
         width: 100%;
     }
     div.stButton > button:first-child:hover {
-        filter: brightness(1.08);
+        background: #273549;
+        border-color: #38bdf8;
+        color: #ffffff;
     }
     </style>
     """,
@@ -97,12 +99,13 @@ st.markdown(
 
 st.markdown(
     """
-    <div class="hrf-hero">
-        <span class="hrf-chip">MODEL BY HRF</span>
-        <span class="hrf-chip">FRACTALS + STATS + TECHNICALS + MANUAL OVERRIDES</span>
-        <h1 style="margin: 8px 0 4px 0; font-size: 1.85rem; color: #f8fafc;">⚡ HRF QUANT COMMAND STUDIO</h1>
-        <p style="margin: 0; color: #94a3b8; font-size: 0.95rem;">
-            Unified Bitcoin Fractal Matcher, Return & Streak Statistics, Vectorized Technical Indicators, [0–1] Risk Bias & Custom Compute Canvas.
+    <div class="hrf-header">
+        <span class="hrf-badge">MODEL BY HRF</span>
+        <span class="hrf-badge">MODULAR OVERLAY STUDIO</span>
+        <span class="hrf-badge">TECHNICAL + STATISTICAL RISK [0–1]</span>
+        <h1 style="margin: 8px 0 3px 0; font-size: 1.7rem; color: #f8fafc; font-weight: 700;">HRF Quant Studio</h1>
+        <p style="margin: 0; color: #94a3b8; font-size: 0.9rem;">
+            Clean multi-layer BTC workspace: select individual fractals, technical indicators, statistical streak & return risk scores, and custom formulas without artificial bar caps.
         </p>
     </div>
     """,
@@ -110,36 +113,44 @@ st.markdown(
 )
 
 # ==============================================================================
-# SIDEBAR: GLOBAL DATA, TIMEFRAME & MEMORY CONTROLS
+# SIDEBAR: DATA, TIMEFRAME & UNLIMITED WINDOW CONTROLS
 # ==============================================================================
-st.sidebar.markdown("### 📡 Data & Timeframe")
+st.sidebar.markdown("### Data & Timeframe")
 data_url_input = st.sidebar.text_input(
-    "Parquet / CSV / Drive Link (Overrides Default)",
+    "Data Link Override (Optional)",
     value="",
-    placeholder="Leave blank to use DEFAULT_DATA_URL in code",
+    placeholder="Uses DEFAULT_DATA_URL automatically",
 )
 active_data_url = data_url_input.strip() if data_url_input.strip() else DEFAULT_DATA_URL.strip()
 
 tf_choice = st.sidebar.selectbox(
-    "Timeframe / Period",
+    "Timeframe",
     ["1m", "5m", "15m", "1h", "4h", "1day", "1 week", "1month", "quarterly", "annually"],
     index=3,
 )
 
+use_all_bars = st.sidebar.checkbox("Show All Loaded Bars", value=False)
 chart_window_bars = st.sidebar.slider(
-    "Chart Window (Recent Bars)",
-    min_value=80,
-    max_value=2500,
-    value=450,
-    step=20,
+    "Recent Bars Window",
+    min_value=50,
+    max_value=50000,
+    value=1000,
+    step=50,
+    disabled=use_all_bars,
 )
 
-if st.sidebar.button("🧹 Clear Cache & Free RAM"):
+if st.sidebar.button("Clear Cache & Free Memory"):
     st.cache_data.clear()
     gc.collect()
     st.rerun()
 
 status_slot = st.sidebar.empty()
+
+
+def _slice_window(series_or_df, bars, all_bars=False):
+    if all_bars:
+        return series_or_df
+    return series_or_df.tail(max(10, int(bars)))
 
 
 # ==============================================================================
@@ -408,7 +419,7 @@ def load_btc_data(tf_label, file_url):
             if df_file is not None and not df_file.empty:
                 notes.append(f"Archive ({len(df_file)} bars)")
                 if df_live is None or df_live.empty:
-                    status_slot.caption("📡 Source: " + " | ".join(notes))
+                    status_slot.caption("Source: " + " | ".join(notes))
                     return df_file
                 older = df_file[df_file.index < df_live.index.min()]
                 if not older.empty:
@@ -416,13 +427,13 @@ def load_btc_data(tf_label, file_url):
                     merged = combined[~combined.index.duplicated(keep="last")]
                     del older, combined
                     gc.collect()
-                    status_slot.caption(f"📡 Source: Archive + Kraken ({len(merged)} bars)")
+                    status_slot.caption(f"Source: Archive + Kraken ({len(merged)} bars)")
                     return merged
         except Exception as exc:
             notes.append(f"Archive error: {exc}")
 
     if notes:
-        status_slot.caption("📡 Source: " + " | ".join(notes))
+        status_slot.caption("Source: " + " | ".join(notes))
     return df_live
 
 
@@ -469,7 +480,7 @@ def compute_fractal_projection(
                 if len(ov_df) > 0:
                     ov_scaled = percentage_return_scale(ov_df.to_numpy(dtype=np.float32)) * (1.0 + vol_boost_pct / 100.0)
                     manual_paths.append(ov_scaled)
-                    manual_labels.append(f"Manual #{idx+1} [{st_val}]")
+                    manual_labels.append(f"Fractal #{idx+1} [{st_val}]")
             except Exception:
                 continue
 
@@ -561,8 +572,9 @@ def compute_fractal_projection(
         scaled_full = ((raw_full - raw_full[0]) / raw_full[0]) * 100.0 if raw_full[0] != 0 else np.zeros_like(raw_full)
         boosted = scaled_full * (1.0 + (vol_boost_pct / 100.0))
         all_scaled_paths.append(boosted)
-        path_labels.append(f"#{idx+1} [{f_tag} {fwd_chg:+.1f}%] r={corr_val:.2f} ({d_str})")
+        path_labels.append(f"Fractal #{idx+1} [{f_tag} {fwd_chg:+.1f}%] r={corr_val:.2f} ({d_str})")
         matches_summary.append({
+            "Fractal": f"Fractal #{idx+1}",
             "Rank": idx + 1,
             "Start": d_str,
             "Regime": f_tag,
@@ -804,19 +816,129 @@ def classify_market_bias(risk_val):
     if np.isnan(risk_val):
         return "Insufficient Data"
     if risk_val >= 0.80:
-        return "🔴 Overheated / High Risk (Bearish Reversal Watch)"
+        return "Overheated / High Risk (Bearish Reversal Watch)"
     if risk_val >= 0.60:
-        return "🟢 Bullish Momentum / Elevated Risk Zone"
+        return "Bullish Momentum / Elevated Risk Zone"
     if risk_val >= 0.40:
-        return "🟡 Neutral / Balanced Regime"
+        return "Neutral / Balanced Regime"
     if risk_val >= 0.20:
-        return "🔵 Cool / Accumulation Bias Zone"
-    return "🟣 Deep Oversold / Low Risk (Bullish Reversal Watch)"
+        return "Cool / Accumulation Bias Zone"
+    return "Deep Oversold / Low Risk (Bullish Reversal Watch)"
 
 
 # ==============================================================================
-# STATISTICAL & NUMBER SERIES HELPERS (RETURNS, STREAKS, 24H CLOCK, SERIES, MAGNETS)
+# STATISTICAL ENGINE, STATISTICAL RISK SCORE [0, 1], STREAKS, CLOCK & MAGNETS
 # ==============================================================================
+def compute_statistical_risk_series(
+    df,
+    norm_method="Rolling Min-Max",
+    lookback=200,
+    roll_w=14,
+    streak_n=5,
+    fwd_horizon=7,
+    clock_hour=21,
+    price_level=60000.0,
+    tol_pct=0.5,
+):
+    work = df.dropna(subset=["open", "high", "low", "close"]).copy()
+    idx = work.index
+    n = len(work)
+    if n < 5:
+        empty_df = pd.DataFrame(index=idx)
+        return {
+            "components_norm": empty_df,
+            "instant_risk": pd.Series(np.nan, index=idx),
+            "rolling_risk": pd.Series(np.nan, index=idx),
+            "median_risk": pd.Series(np.nan, index=idx),
+            "mode_risk": pd.Series(np.nan, index=idx),
+        }
+
+    opens = work["open"].to_numpy(dtype=np.float64)
+    closes = work["close"].to_numpy(dtype=np.float64)
+    highs = work["high"].to_numpy(dtype=np.float64)
+    lows = work["low"].to_numpy(dtype=np.float64)
+
+    ret_pct = pd.Series(closes, index=idx).pct_change() * 100.0
+    roll_ret_mean = ret_pct.rolling(max(2, int(roll_w)), min_periods=1).mean()
+    roll_ret_vol = ret_pct.rolling(max(2, int(roll_w)), min_periods=1).std().replace(0.0, np.nan)
+    ret_z = ((ret_pct - roll_ret_mean) / roll_ret_vol).clip(-5.0, 5.0)
+
+    dirs = np.where(closes > opens, 1, np.where(closes < opens, -1, 0))
+    signed_streak = np.zeros(n, dtype=np.float64)
+    for i in range(n):
+        if i == 0 or dirs[i] == 0:
+            signed_streak[i] = float(dirs[i])
+        elif dirs[i] == dirs[i - 1]:
+            signed_streak[i] = signed_streak[i - 1] + float(dirs[i])
+        else:
+            signed_streak[i] = float(dirs[i])
+
+    # Streak exhaustion / reversal pressure: long bull streak increases reversal risk toward 1, long bear streak lowers toward 0
+    s_cap = max(1.0, float(streak_n))
+    streak_pressure = pd.Series(np.clip(signed_streak / s_cap, -2.0, 2.0), index=idx)
+
+    # Historical forward bias score based on current streak direction
+    h_len = max(1, int(fwd_horizon))
+    fwd_bias_series = np.zeros(n, dtype=np.float64)
+    if n > h_len + 2:
+        fwd_rets = ((closes[h_len:] - closes[:-h_len]) / np.where(closes[:-h_len] == 0, np.nan, closes[:-h_len])) * 100.0
+        for i in range(n - h_len):
+            cur_s = signed_streak[i]
+            if cur_s >= s_cap:
+                mask = (signed_streak[: n - h_len] >= s_cap) & ~np.isnan(fwd_rets)
+                if np.any(mask):
+                    fwd_bias_series[i] = float(np.mean(fwd_rets[mask]))
+            elif cur_s <= -s_cap:
+                mask = (signed_streak[: n - h_len] <= -s_cap) & ~np.isnan(fwd_rets)
+                if np.any(mask):
+                    fwd_bias_series[i] = float(np.mean(fwd_rets[mask]))
+        if n - h_len > 0:
+            fwd_bias_series[n - h_len :] = fwd_bias_series[n - h_len - 1]
+
+    dd_pct = pd.Series(calculate_hrf_path_drawdown(closes) * 100.0, index=idx)
+    # Drawdown near 0% = higher risk (1.0), deep drawdown = lower risk (0.0)
+    dd_risk_raw = dd_pct
+
+    hour_ret = pd.Series(np.nan, index=idx, dtype=np.float64)
+    if isinstance(idx, pd.DatetimeIndex):
+        hr_mask = idx.hour == int(clock_hour)
+        if np.any(hr_mask):
+            hour_ret.loc[hr_mask] = ret_pct.loc[hr_mask]
+            hour_ret = hour_ret.ffill()
+
+    lvl = float(price_level)
+    band = max(lvl * (float(tol_pct) / 100.0), 1e-6)
+    dist_magnet_pct = pd.Series(((closes - lvl) / band), index=idx).clip(-10.0, 10.0)
+
+    raw_stat_components = pd.DataFrame({
+        "Return_Z": ret_z,
+        "Rolling_Return": roll_ret_mean,
+        "Streak_Pressure": streak_pressure,
+        "Streak_Fwd_Bias": pd.Series(fwd_bias_series, index=idx),
+        "Drawdown_Position": dd_risk_raw,
+        "Clock_Hour_Ret": hour_ret.fillna(0.0),
+        "Magnet_Distance": dist_magnet_pct,
+    }, index=idx)
+
+    norm_df = pd.DataFrame(index=idx)
+    for col in raw_stat_components.columns:
+        norm_df[col] = normalize_series_0_to_1(raw_stat_components[col], method=norm_method, lookback=int(lookback))
+
+    instant_risk = norm_df.mean(axis=1)
+    rolling_risk = instant_risk.rolling(max(2, int(roll_w)), min_periods=1).mean()
+    median_risk = norm_df.median(axis=1)
+    mode_risk = norm_df.round(2).mode(axis=1)[0]
+
+    return {
+        "raw_components": raw_stat_components,
+        "components_norm": norm_df,
+        "instant_risk": instant_risk,
+        "rolling_risk": rolling_risk,
+        "median_risk": median_risk,
+        "mode_risk": mode_risk,
+    }
+
+
 def compute_return_stats(close_series, bins=45, round_step=0.1):
     s = pd.Series(close_series).dropna().astype(np.float64)
     pct_ret = s.pct_change().dropna() * 100.0
@@ -1212,10 +1334,10 @@ def analyze_price_level_magnet(df, price_level, tol_pct=0.5, pivot_win=3):
 # ==============================================================================
 df_btc = load_btc_data(tf_choice, active_data_url)
 if df_btc is None or df_btc.empty:
-    st.error("❌ Unable to load Bitcoin OHLCV data. Check your internet connection or data link.")
+    st.error("Unable to load Bitcoin OHLCV data. Check your internet connection or data link.")
     st.stop()
 
-with st.sidebar.expander("⚙️ Indicator Lengths (Manual)", expanded=False):
+with st.sidebar.expander("Indicator Lengths (Manual)", expanded=False):
     p1, p2 = st.columns(2)
     with p1:
         sma_len = st.number_input("SMA", min_value=2, max_value=500, value=20, step=1)
@@ -1240,8 +1362,8 @@ with st.sidebar.expander("⚙️ Indicator Lengths (Manual)", expanded=False):
         adx_len = st.number_input("ADX", min_value=2, max_value=200, value=14, step=1)
         roc_len = st.number_input("ROC", min_value=1, max_value=200, value=12, step=1)
 
-with st.sidebar.expander("✍️ Manual Indicator Value Overrides", expanded=False):
-    st.caption("Pick any indicator and set a manual number to override its values or use `Manual_Constant` in formulas.")
+with st.sidebar.expander("Manual Indicator Value Overrides", expanded=False):
+    st.caption("Pick indicators to assign a fixed manual value or use `Manual_Constant` in formulas.")
     override_cols_pick = st.multiselect(
         "Override Indicators Manually",
         options=["RSI", "T_VWAP", "VWAP", "SuperTrend", "SMA", "EMA", "ATR_Pct", "BB_PctB", "Stoch_K", "CCI", "ADX", "ROC"],
@@ -1272,232 +1394,285 @@ df_ind = apply_manual_overrides(df_ind_raw, manual_overrides_map, manual_const_i
 all_ind_cols = list(df_ind.columns)
 close_btc = df_btc["close"].dropna()
 
-# Top live snapshot strip
-snap1, snap2, snap3, snap4 = st.columns(4)
+# Precompute Statistical Risk series so Stats tab and All-In-One share identical logic
+stat_risk_pack = compute_statistical_risk_series(
+    df_btc,
+    norm_method="Rolling Min-Max",
+    lookback=200,
+    roll_w=14,
+    streak_n=5,
+    fwd_horizon=7,
+    clock_hour=21,
+    price_level=float(close_btc.iloc[-1]) if not close_btc.empty else 60000.0,
+    tol_pct=0.5,
+)
+
+# Top snapshot bar
+snap1, snap2, snap3, snap4, snap5 = st.columns(5)
 snap1.metric("BTC Latest Close", f"${float(close_btc.iloc[-1]):,.2f}")
 snap2.metric("Loaded Bars", f"{len(df_btc):,} ({tf_choice})")
 snap3.metric("RSI (Latest)", f"{float(df_ind['RSI'].iloc[-1]):.1f}" if pd.notna(df_ind["RSI"].iloc[-1]) else "N/A")
 snap4.metric("T-VWAP", f"${float(df_ind['T_VWAP'].iloc[-1]):,.2f}" if pd.notna(df_ind["T_VWAP"].iloc[-1]) else "N/A")
+latest_sr_snap = float(stat_risk_pack["rolling_risk"].iloc[-1]) if pd.notna(stat_risk_pack["rolling_risk"].iloc[-1]) else np.nan
+snap5.metric("Stat Risk Roll [0–1]", f"{latest_sr_snap:.3f}" if pd.notna(latest_sr_snap) else "N/A")
 
 # ==============================================================================
-# MAIN WORKSPACE TABS (CLEAN, MODULAR & EASY TO NAVIGATE)
+# MAIN WORKSPACE TABS
 # ==============================================================================
 tab_all_in_one, tab_fractals, tab_stats, tab_technicals = st.tabs([
-    "🎛️ All-In-One Compute & Master Chart",
-    "🌀 Fractal Engine",
-    "📊 Statistics & Number Series",
-    "⚡ Technicals & [0–1] Risk Score",
+    "All-In-One Builder",
+    "Fractal Engine",
+    "Statistics & Risk",
+    "Technicals & Risk",
 ])
 
 # ------------------------------------------------------------------------------
-# TAB 1: ALL-IN-ONE COMPUTE & MASTER OVERLAY CHART
+# TAB 1: MODULAR ALL-IN-ONE OVERLAY BUILDER (USER-CHOSEN LAYERS & FRACTALS)
 # ------------------------------------------------------------------------------
 with tab_all_in_one:
     st.markdown(
         """
-        <div class="hrf-guide-card">
-            <strong>Master Compute & Overlay Studio:</strong> Combine <strong>BTC Price</strong>, <strong>Technical Indicators</strong> (T-VWAP, VWAP, SuperTrend, SMA/EMA/HMA, Bollinger Bands), <strong>Statistical & Rolling Lines</strong>, <strong>Fractal Projections</strong>, and <strong>Custom Math / Log Equations</strong> on one unified chart.
+        <div class="hrf-panel-note">
+            <strong>Modular All-In-One Builder:</strong> Starts with <strong>BTC Price</strong> and overlays <strong>only</strong> what you pick—select specific matched fractals (not just a mean), price indicators, Technical Risk [0–1], Statistical Risk [0–1], and custom formulas.
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    c_top1, c_top2, c_top3 = st.columns(3)
-    with c_top1:
-        master_formula = st.text_input(
-            "Custom Compute Formula (+, -, *, /, ^, ln, log10)",
-            value="(ln(Close / T_VWAP) * 100) + (RSI / 25) - (ATR_Pct)",
-            help="Use any column name from your indicator table plus ln(), log10(), sqrt(), abs(), +, -, *, /, ^.",
+    b1, b2, b3 = st.columns(3)
+    with b1:
+        price_overlays = st.multiselect(
+            "1. Price-Scale Indicators (Optional)",
+            options=["SMA", "EMA", "WMA", "HMA", "T_VWAP", "VWAP", "SuperTrend", "BB_Upper", "BB_Lower"],
+            default=[],
         )
-    with c_top2:
-        master_roll_w = st.number_input("Rolling Mean Window (Bars)", min_value=2, max_value=500, value=20, step=1)
-    with c_top3:
-        master_norm_method = st.selectbox(
-            "Composite Risk Normalization [0–1]",
+        show_price_roll = st.checkbox("Add Price Rolling Average", value=False)
+    with b2:
+        roll_w_all = st.number_input("2. Rolling Window (Bars)", min_value=2, max_value=500, value=14, step=1)
+        norm_method_all = st.selectbox(
+            "3. Risk Normalization [0–1]",
             ["Rolling Min-Max", "Rolling Z-Score Sigmoid", "Full-History Min-Max"],
             index=0,
         )
+    with b3:
+        add_tech_risk = st.checkbox("Add Technical Risk Score [0–1]", value=True)
+        add_stat_risk = st.checkbox("Add Statistical Risk Score [0–1]", value=True)
+        add_custom_eq = st.checkbox("Add Custom Formula Panel", value=False)
 
-    ov_cols = st.multiselect(
-        "Price-Scale Technical & Statistical Overlays",
-        options=["SMA", "EMA", "WMA", "HMA", "T_VWAP", "VWAP", "SuperTrend", "BB_Upper", "BB_Lower"],
-        default=["T_VWAP", "SuperTrend", "EMA"],
-    )
+    f_col_a, f_col_b, f_col_c = st.columns(3)
+    with f_col_a:
+        add_fractals_layer = st.checkbox("Add Individual Fractals Layer", value=False)
+        f_count_all = st.number_input("Fractal Candidates Pool", min_value=1, max_value=15, value=5, step=1, disabled=not add_fractals_layer)
+    with f_col_b:
+        f_target_all = st.number_input("Fractal Target Bars", min_value=5, max_value=300, value=30, step=1, disabled=not add_fractals_layer)
+        f_fwd_all = st.number_input("Fractal Forward Bars", min_value=1, max_value=200, value=15, step=1, disabled=not add_fractals_layer)
+    with f_col_c:
+        f_include_mean = st.checkbox("Also Plot Fractal Mean Line", value=False, disabled=not add_fractals_layer)
+        f_regime_all = st.selectbox("Fractal Forward Filter", ["All", "Bullish", "Bearish"], index=0, disabled=not add_fractals_layer)
 
-    chk1, chk2, chk3, chk4 = st.columns(4)
-    with chk1:
-        show_rolling_price = st.checkbox("Overlay Price Rolling Mean", value=True)
-    with chk2:
-        show_fractal_panel = st.checkbox("Include Fractal Projection Panel", value=True)
-    with chk3:
-        show_risk_panel = st.checkbox("Include [0–1] Risk Score Panel", value=True)
-    with chk4:
-        show_formula_panel = st.checkbox("Include Custom Compute Panel", value=True)
-
-    try:
-        custom_series = evaluate_custom_formula(df_ind, master_formula)
-    except Exception as f_err:
-        st.error(f"Formula error: {f_err}")
-        custom_series = pd.Series(np.nan, index=df_ind.index)
-
-    custom_roll = custom_series.rolling(int(master_roll_w), min_periods=1).mean()
-    price_roll = df_ind["Close"].rolling(int(master_roll_w), min_periods=1).mean()
-
-    risk_candidates = [c for c in ["RSI", "BB_PctB", "Stoch_K", "CCI", "ROC", "Price_vs_TVWAP_Pct"] if c in df_ind.columns]
-    norm_stack = pd.DataFrame(index=df_ind.index)
-    for col in risk_candidates:
-        norm_stack[col] = normalize_series_0_to_1(df_ind[col], method=master_norm_method, lookback=max(50, int(master_roll_w) * 5))
-    if custom_series.notna().any():
-        norm_stack["Custom_Compute"] = normalize_series_0_to_1(custom_series, method=master_norm_method, lookback=max(50, int(master_roll_w) * 5))
-
-    comp_risk_mean = norm_stack.mean(axis=1)
-    comp_risk_roll = comp_risk_mean.rolling(int(master_roll_w), min_periods=1).mean()
-
-    frac_master = None
-    if show_fractal_panel:
-        frac_master = compute_fractal_projection(
+    selected_fractal_labels = []
+    frac_all_data = None
+    if add_fractals_layer:
+        frac_all_data = compute_fractal_projection(
             close_series=close_btc,
             interval_str=tf_choice,
             f_mode="Calculate Fractals",
-            target_bars_num=min(30, max(10, len(close_btc) // 4)),
-            forecast_bars_num=15,
-            num_fractals_num=5,
+            target_bars_num=int(f_target_all),
+            forecast_bars_num=int(f_fwd_all),
+            num_fractals_num=int(f_count_all),
             gap_bars_num=15,
-            corr_min=0.25,
+            corr_min=0.20,
             corr_max=1.0,
             mse_min=0.0,
-            mse_max=100.0,
-            forward_regime="All",
+            mse_max=150.0,
+            forward_regime=f_regime_all,
             c_filter="All Cycles",
             spec_years_str="all",
             vol_boost_pct=0.0,
             ov_starts_str="",
             ov_ends_str="",
         )
+        if "error" in frac_all_data:
+            st.caption(f"Fractal note: {frac_all_data['error']}")
+            frac_all_data = None
+        else:
+            avail_f = frac_all_data["path_labels"]
+            selected_fractal_labels = st.multiselect(
+                "Pick Exact Fractals to Overlay (Choose any or all)",
+                options=avail_f,
+                default=avail_f[: min(2, len(avail_f))],
+            )
 
-    c_stats = compute_distribution_summary(custom_series, round_step=0.01)
-    latest_risk = float(comp_risk_roll.iloc[-1]) if pd.notna(comp_risk_roll.iloc[-1]) else np.nan
-    km1, km2, km3, km4, km5 = st.columns(5)
-    km1.metric("Compute Latest", f"{c_stats['latest']:.4f}" if c_stats else "N/A")
-    km2.metric("Compute Mean / Med", f"{c_stats['mean']:.3f} / {c_stats['median']:.3f}" if c_stats else "N/A")
-    km3.metric("Compute Mode", f"{c_stats['mode']:.3f}" if c_stats else "N/A")
-    km4.metric("Risk Score [0–1]", f"{latest_risk:.3f}" if pd.notna(latest_risk) else "N/A")
-    km5.metric("Bias Regime", classify_market_bias(latest_risk).split(" (")[0])
+    custom_formula_all = "(ln(Close / T_VWAP) * 100) + (RSI / 25) - (ATR_Pct)"
+    if add_custom_eq:
+        custom_formula_all = st.text_input(
+            "Custom Formula (+, -, *, /, ^, ln, log10, sqrt, abs)",
+            value=custom_formula_all,
+        )
 
-    panel_specs = ["Price + Overlays"]
-    if show_formula_panel:
-        panel_specs.append("Custom Compute")
-    if show_risk_panel:
-        panel_specs.append("Risk Score [0–1]")
-    if show_fractal_panel:
-        panel_specs.append("Fractal Projection (%)")
+    # Compute optional layers cleanly
+    tech_risk_roll = None
+    if add_tech_risk:
+        t_cols = [c for c in ["RSI", "BB_PctB", "Stoch_K", "CCI", "ROC", "Price_vs_TVWAP_Pct"] if c in df_ind.columns]
+        t_df = pd.DataFrame({c: normalize_series_0_to_1(df_ind[c], method=norm_method_all, lookback=200) for c in t_cols}, index=df_ind.index)
+        tech_risk_roll = t_df.mean(axis=1).rolling(int(roll_w_all), min_periods=1).mean()
 
-    n_rows = len(panel_specs)
-    row_heights = [0.44] + [round(0.56 / max(1, n_rows - 1), 3)] * (n_rows - 1) if n_rows > 1 else [1.0]
+    stat_risk_roll = None
+    if add_stat_risk:
+        sr_custom = compute_statistical_risk_series(
+            df_btc,
+            norm_method=norm_method_all,
+            lookback=200,
+            roll_w=int(roll_w_all),
+            streak_n=5,
+            fwd_horizon=7,
+            clock_hour=21,
+            price_level=float(close_btc.iloc[-1]) if not close_btc.empty else 60000.0,
+            tol_pct=0.5,
+        )
+        stat_risk_roll = sr_custom["rolling_risk"]
 
-    fig_master = make_subplots(
-        rows=n_rows,
+    custom_series_all = None
+    if add_custom_eq:
+        try:
+            custom_series_all = evaluate_custom_formula(df_ind, custom_formula_all)
+        except Exception as err_eq:
+            st.error(f"Formula error: {err_eq}")
+
+    # Build subplot list dynamically based strictly on what user enabled
+    panels = ["BTC Price"]
+    if add_tech_risk or add_stat_risk:
+        panels.append("Risk Scores [0–1]")
+    if add_custom_eq and custom_series_all is not None:
+        panels.append("Custom Formula")
+    if add_fractals_layer and frac_all_data is not None and (selected_fractal_labels or f_include_mean):
+        panels.append("Selected Fractals (%)")
+
+    n_p = len(panels)
+    heights = [0.52] + [round(0.48 / (n_p - 1), 3)] * (n_p - 1) if n_p > 1 else [1.0]
+
+    fig_all = make_subplots(
+        rows=n_p,
         cols=1,
         shared_xaxes=False,
-        vertical_spacing=0.06,
-        row_heights=row_heights,
-        subplot_titles=panel_specs,
+        vertical_spacing=0.07,
+        row_heights=heights,
+        subplot_titles=panels,
     )
 
-    df_sub = df_ind.tail(int(chart_window_bars))
-    fig_master.add_trace(
-        go.Scatter(x=df_sub.index, y=df_sub["Close"], name="BTC Close", line=dict(color="#00f5d4", width=2.2)),
+    df_win = _slice_window(df_ind, chart_window_bars, use_all_bars)
+    fig_all.add_trace(
+        go.Scatter(x=df_win.index, y=df_win["Close"], name="BTC Close", line=dict(color="#38bdf8", width=2.0)),
         row=1, col=1,
     )
-    if show_rolling_price:
-        fig_master.add_trace(
-            go.Scatter(
-                x=df_sub.index,
-                y=price_roll.tail(int(chart_window_bars)),
-                name=f"Price Roll Mean ({int(master_roll_w)})",
-                line=dict(color="#f59e0b", width=1.4, dash="dash"),
-            ),
+
+    if show_price_roll:
+        p_roll = _slice_window(df_ind["Close"].rolling(int(roll_w_all), min_periods=1).mean(), chart_window_bars, use_all_bars)
+        fig_all.add_trace(
+            go.Scatter(x=p_roll.index, y=p_roll, name=f"Price Roll ({int(roll_w_all)})", line=dict(color="#fbbf24", width=1.4, dash="dash")),
             row=1, col=1,
         )
 
-    palette = ["#a855f7", "#38bdf8", "#f43f5e", "#34d399", "#fbbf24", "#c084fc", "#fb7185", "#2dd4bf", "#818cf8"]
-    for idx_o, col_o in enumerate(ov_cols):
-        if col_o in df_sub.columns:
-            fig_master.add_trace(
+    ov_palette = ["#a78bfa", "#34d399", "#fb7185", "#f59e0b", "#22d3ee", "#e879f9", "#60a5fa", "#4ade80", "#f87171"]
+    for i_ov, col_ov in enumerate(price_overlays):
+        if col_ov in df_win.columns:
+            fig_all.add_trace(
                 go.Scatter(
-                    x=df_sub.index,
-                    y=df_sub[col_o],
-                    name=col_o,
-                    line=dict(color=palette[idx_o % len(palette)], width=1.35),
+                    x=df_win.index,
+                    y=df_win[col_ov],
+                    name=col_ov,
+                    line=dict(color=ov_palette[i_ov % len(ov_palette)], width=1.35),
                 ),
                 row=1, col=1,
             )
 
-    curr_row = 2
-    if show_formula_panel:
-        c_tail = custom_series.tail(int(chart_window_bars))
-        cr_tail = custom_roll.tail(int(chart_window_bars))
-        fig_master.add_trace(
-            go.Scatter(x=c_tail.index, y=c_tail, name="Custom Compute", line=dict(color="#38bdf8", width=1.6)),
-            row=curr_row, col=1,
-        )
-        fig_master.add_trace(
-            go.Scatter(x=cr_tail.index, y=cr_tail, name=f"Compute Roll ({int(master_roll_w)})", line=dict(color="#f472b6", width=1.8)),
-            row=curr_row, col=1,
-        )
-        curr_row += 1
+    r_cursor = 2
+    if add_tech_risk or add_stat_risk:
+        if tech_risk_roll is not None:
+            tr_w = _slice_window(tech_risk_roll, chart_window_bars, use_all_bars)
+            fig_all.add_trace(
+                go.Scatter(x=tr_w.index, y=tr_w, name="Technical Risk Roll [0–1]", line=dict(color="#34d399", width=2.0)),
+                row=r_cursor, col=1,
+            )
+        if stat_risk_roll is not None:
+            sr_w = _slice_window(stat_risk_roll, chart_window_bars, use_all_bars)
+            fig_all.add_trace(
+                go.Scatter(x=sr_w.index, y=sr_w, name="Statistical Risk Roll [0–1]", line=dict(color="#f59e0b", width=2.0)),
+                row=r_cursor, col=1,
+            )
+        fig_all.add_hline(y=0.80, line_dash="dot", line_color="#f87171", row=r_cursor, col=1)
+        fig_all.add_hline(y=0.20, line_dash="dot", line_color="#34d399", row=r_cursor, col=1)
+        fig_all.update_yaxes(range=[-0.03, 1.03], row=r_cursor, col=1)
+        r_cursor += 1
 
-    if show_risk_panel:
-        rk_tail = comp_risk_roll.tail(int(chart_window_bars))
-        fig_master.add_trace(
-            go.Scatter(x=rk_tail.index, y=rk_tail, name="Risk Score [0–1]", line=dict(color="#a855f7", width=2.0)),
-            row=curr_row, col=1,
+    if add_custom_eq and custom_series_all is not None:
+        eq_w = _slice_window(custom_series_all, chart_window_bars, use_all_bars)
+        eq_r = _slice_window(custom_series_all.rolling(int(roll_w_all), min_periods=1).mean(), chart_window_bars, use_all_bars)
+        fig_all.add_trace(
+            go.Scatter(x=eq_w.index, y=eq_w, name="Custom Formula", line=dict(color="#38bdf8", width=1.6)),
+            row=r_cursor, col=1,
         )
-        fig_master.add_hline(y=0.80, line_dash="dot", line_color="#fb7185", row=curr_row, col=1)
-        fig_master.add_hline(y=0.20, line_dash="dot", line_color="#34d399", row=curr_row, col=1)
-        fig_master.update_yaxes(range=[-0.03, 1.03], row=curr_row, col=1)
-        curr_row += 1
+        fig_all.add_trace(
+            go.Scatter(x=eq_r.index, y=eq_r, name=f"Formula Roll ({int(roll_w_all)})", line=dict(color="#e879f9", width=1.6)),
+            row=r_cursor, col=1,
+        )
+        r_cursor += 1
 
-    if show_fractal_panel and frac_master and "error" not in frac_master:
-        x_steps = list(range(len(frac_master["mean_path"])))
-        fig_master.add_trace(
+    if add_fractals_layer and frac_all_data is not None and (selected_fractal_labels or f_include_mean):
+        steps_x = list(range(len(frac_all_data["mean_path"])))
+        fig_all.add_trace(
             go.Scatter(
-                x=x_steps[: frac_master["target_bars"]],
-                y=frac_master["target_scaled"],
+                x=steps_x[: frac_all_data["target_bars"]],
+                y=frac_all_data["target_scaled"],
                 name="Target BTC (%)",
-                line=dict(color="#00f5d4", width=2.4),
+                line=dict(color="#38bdf8", width=2.4),
             ),
-            row=curr_row, col=1,
+            row=r_cursor, col=1,
         )
-        fig_master.add_trace(
-            go.Scatter(
-                x=x_steps,
-                y=frac_master["mean_path"],
-                name="Fractal Mean (%)",
-                line=dict(color="#f472b6", width=2.0, dash="dash"),
-            ),
-            row=curr_row, col=1,
-        )
+        f_colors = ["#34d399", "#fbbf24", "#c084fc", "#fb7185", "#22d3ee", "#f472b6"]
+        c_idx = 0
+        for p_arr, p_lbl in zip(frac_all_data["paths"], frac_all_data["path_labels"]):
+            if p_lbl in selected_fractal_labels:
+                fig_all.add_trace(
+                    go.Scatter(
+                        x=steps_x,
+                        y=p_arr,
+                        name=p_lbl,
+                        line=dict(color=f_colors[c_idx % len(f_colors)], width=1.7, dash="dash"),
+                    ),
+                    row=r_cursor, col=1,
+                )
+                c_idx += 1
+        if f_include_mean:
+            fig_all.add_trace(
+                go.Scatter(
+                    x=steps_x,
+                    y=frac_all_data["mean_path"],
+                    name="Fractal Mean (%)",
+                    line=dict(color="#f8fafc", width=2.0),
+                ),
+                row=r_cursor, col=1,
+            )
 
-    fig_master.update_layout(
-        height=max(560, 260 * n_rows),
+    fig_all.update_layout(
+        height=max(520, 270 * n_p),
         template="plotly_dark",
-        paper_bgcolor="rgba(9,11,18,0.0)",
-        plot_bgcolor="rgba(13,17,28,0.85)",
+        paper_bgcolor="rgba(11,15,23,0.0)",
+        plot_bgcolor="rgba(15,23,42,0.78)",
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
     )
-    st.plotly_chart(fig_master, use_container_width=True)
+    st.plotly_chart(fig_all, use_container_width=True)
 
 
 # ------------------------------------------------------------------------------
-# TAB 2: COMPLETE FRACTAL ENGINE
+# TAB 2: FRACTAL ENGINE (INDIVIDUAL FRACTALS + MEAN + ROLLING CORRELATION)
 # ------------------------------------------------------------------------------
 with tab_fractals:
     st.markdown(
         """
-        <div class="hrf-guide-card">
-            <strong>HRF Fractal Matrix Engine:</strong> Matches historical percentage-return sequences against your target window using MSE, correlation, forward regime filters, cycle filters, and rolling correlation.
+        <div class="hrf-panel-note">
+            <strong>HRF Fractal Engine:</strong> Match historical return structures or compare manual date windows, then inspect <strong>every individual fractal</strong>, the composite mean, std dev bands, and rolling correlation.
         </div>
         """,
         unsafe_allow_html=True,
@@ -1508,7 +1683,7 @@ with tab_fractals:
         f_mode = st.selectbox("Processing Mode", ["Calculate Fractals", "Manual Compare"], index=0)
         t_bars_in = st.number_input("Scanning Sequence Width (Bars)", min_value=5, max_value=500, value=30, step=1)
         f_bars_in = st.number_input("Forward Projection Target (Bars)", min_value=1, max_value=300, value=15, step=1)
-        n_fractals_in = st.number_input("Max Displayed Fractals", min_value=1, max_value=20, value=5, step=1)
+        n_fractals_in = st.number_input("Max Matched Fractals", min_value=1, max_value=20, value=5, step=1)
     with fc2:
         corr_min, corr_max = st.slider("Correlation Range (r)", min_value=-1.0, max_value=1.0, value=(0.30, 1.00), step=0.05)
         mse_min, mse_max = st.slider("MSE Filter Range", min_value=0.0, max_value=250.0, value=(0.0, 40.0), step=0.5)
@@ -1529,7 +1704,7 @@ with tab_fractals:
     with ov_c2:
         ov_ends_in = st.text_input("Manual Ends", value="2020-05-01, 2023-01-01")
     with ov_c3:
-        iso_path_in = st.text_input("Focus Path (all / mean / 1..N)", value="all")
+        show_mean_in_frac = st.checkbox("Plot Composite Mean & Bands", value=True)
 
     frac_out = compute_fractal_projection(
         close_series=close_btc,
@@ -1554,37 +1729,40 @@ with tab_fractals:
     if "error" in frac_out:
         st.warning(frac_out["error"])
     else:
+        picked_fractals = st.multiselect(
+            "Select Which Individual Fractals to Display",
+            options=frac_out["path_labels"],
+            default=frac_out["path_labels"],
+        )
+
         plt.style.use("dark_background")
         if enable_corr_sub:
-            fig_f, (ax1, ax2) = plt.subplots(2, 1, figsize=(13.5, 8.2), sharex=True, gridspec_kw={"height_ratios": [2.5, 1.0]})
+            fig_f, (ax1, ax2) = plt.subplots(2, 1, figsize=(13.5, 8.0), sharex=True, gridspec_kw={"height_ratios": [2.5, 1.0]})
         else:
-            fig_f, ax1 = plt.subplots(1, 1, figsize=(13.5, 6.0))
+            fig_f, ax1 = plt.subplots(1, 1, figsize=(13.5, 5.8))
             ax2 = None
 
-        ax1.plot(frac_out["target_scaled"], color="#00f5d4", linewidth=3.2, label=f"TARGET BTC ({tf_choice})", zorder=5)
-        iso_clean = iso_path_in.strip().lower()
+        ax1.plot(frac_out["target_scaled"], color="#38bdf8", linewidth=3.0, label=f"TARGET BTC ({tf_choice})", zorder=5)
 
-        if iso_clean != "mean":
-            for idx_p, (p_arr, p_lbl) in enumerate(zip(frac_out["paths"], frac_out["path_labels"])):
-                if iso_clean.isdigit() and int(iso_clean) != idx_p + 1:
-                    continue
-                ax1.plot(p_arr, linestyle="--", alpha=0.7, label=p_lbl)
+        for p_arr, p_lbl in zip(frac_out["paths"], frac_out["path_labels"]):
+            if p_lbl in picked_fractals:
+                ax1.plot(p_arr, linestyle="--", linewidth=1.7, alpha=0.85, label=p_lbl)
 
         mean_p = frac_out["mean_path"]
         std_p = frac_out["std_path"]
-        if iso_clean in {"all", "mean"}:
+        if show_mean_in_frac:
             if s_bands_in > 0:
                 ax1.fill_between(
                     range(len(mean_p)),
                     mean_p - (std_p * float(s_bands_in)),
                     mean_p + (std_p * float(s_bands_in)),
-                    color="#c084fc",
+                    color="#a78bfa",
                     alpha=0.14,
                 )
-            ax1.plot(mean_p, color="#f472b6", linewidth=3.2, label="COMPOSITE MEAN TRACK", zorder=6)
+            ax1.plot(mean_p, color="#f472b6", linewidth=2.8, label="COMPOSITE MEAN TRACK", zorder=6)
 
         if frac_out["mode"] == "Calculate Fractals":
-            ax1.axvline(x=frac_out["target_bars"] - 1, color="#ffffff", linestyle=":", alpha=0.65, label="Match Window End")
+            ax1.axvline(x=frac_out["target_bars"] - 1, color="#e2e8f0", linestyle=":", alpha=0.65, label="Match Window End")
 
         ax1.axhline(y=0.0, color="#475569", linestyle="-", linewidth=1.0)
         ax1.set_title(f"HRF FRACTAL MATRIX ENGINE — {frac_out['mode']} ({tf_choice})", fontweight="bold")
@@ -1594,7 +1772,7 @@ with tab_fractals:
 
         if enable_corr_sub and ax2 is not None:
             r_wave = calculate_rolling_correlation(frac_out["target_scaled"], mean_p, int(c_win_in))
-            ax2.plot(r_wave, color="#38bdf8", linewidth=2.2, label=f"Rolling {int(c_win_in)}-Bar Correlation")
+            ax2.plot(r_wave, color="#34d399", linewidth=2.0, label=f"Rolling {int(c_win_in)}-Bar Correlation")
             ax2.axhline(0.0, color="#64748b", linestyle="-", linewidth=0.9)
             ax2.set_ylim(-1.05, 1.05)
             ax2.set_ylabel("Corr (r)")
@@ -1611,13 +1789,13 @@ with tab_fractals:
 
 
 # ------------------------------------------------------------------------------
-# TAB 3: STATISTICS, CANDLE STREAKS, 24H CLOCK, NUMBER SERIES & MAGNETS
+# TAB 3: STATISTICS, STATISTICAL RISK SCORE [0–1], STREAKS, CLOCK & MAGNETS
 # ------------------------------------------------------------------------------
 with tab_stats:
     st.markdown(
         """
-        <div class="hrf-guide-card">
-            <strong>Statistical & Number Series Lab:</strong> Inspect return distributions, bullish/bearish candle streaks with forward bias, 24-hour clock / minute / day pivot rankings, Fibonacci/Lucas/Prime lags, and recurring historical price magnets.
+        <div class="hrf-panel-note">
+            <strong>Statistical Engine & Statistical Risk Score [0–1]:</strong> Quantifies return z-score, candle streak exhaustion & historical forward bias, 24-hour clock behavior, and magnet distance into a <strong>[0–1] Statistical Risk Score</strong> and <strong>Rolling Statistical Risk</strong>.
         </div>
         """,
         unsafe_allow_html=True,
@@ -1634,8 +1812,58 @@ with tab_stats:
         s_streak_n = st.number_input("Streak Length (N Candles)", min_value=1, max_value=25, value=5, step=1)
         s_fwd_h = st.number_input("Forward Bias Horizon (+Bars)", min_value=1, max_value=60, value=7, step=1)
     with sc4:
-        s_price_lvl = st.number_input("Target Price Magnet ($)", min_value=0.01, max_value=5000000.0, value=60000.0, step=100.0)
+        s_price_lvl = st.number_input("Target Price Magnet ($)", min_value=0.01, max_value=5000000.0, value=float(close_btc.iloc[-1]) if not close_btc.empty else 60000.0, step=100.0)
         s_tol_pct = st.number_input("Magnet Band (±%)", min_value=0.01, max_value=10.0, value=0.50, step=0.05)
+
+    sr_c1, sr_c2, sr_c3 = st.columns(3)
+    with sr_c1:
+        sr_norm_method = st.selectbox("Stat Risk Normalization [0–1]", ["Rolling Min-Max", "Rolling Z-Score Sigmoid", "Full-History Min-Max"], index=0, key="sr_norm")
+    with sr_c2:
+        sr_lookback = st.number_input("Stat Risk Lookback (Bars)", min_value=10, max_value=10000, value=200, step=10, key="sr_lb")
+    with sr_c3:
+        sr_roll_w = st.number_input("Stat Rolling Risk Window (Bars)", min_value=2, max_value=500, value=14, step=1, key="sr_rw")
+
+    sr_pack = compute_statistical_risk_series(
+        df_btc,
+        norm_method=sr_norm_method,
+        lookback=int(sr_lookback),
+        roll_w=int(sr_roll_w),
+        streak_n=int(s_streak_n),
+        fwd_horizon=int(s_fwd_h),
+        clock_hour=int(s_clock_hr),
+        price_level=float(s_price_lvl),
+        tol_pct=float(s_tol_pct),
+    )
+
+    latest_sr_inst = float(sr_pack["instant_risk"].iloc[-1]) if pd.notna(sr_pack["instant_risk"].iloc[-1]) else np.nan
+    latest_sr_med = float(sr_pack["median_risk"].iloc[-1]) if pd.notna(sr_pack["median_risk"].iloc[-1]) else np.nan
+    latest_sr_mod = float(sr_pack["mode_risk"].iloc[-1]) if pd.notna(sr_pack["mode_risk"].iloc[-1]) else np.nan
+    latest_sr_roll = float(sr_pack["rolling_risk"].iloc[-1]) if pd.notna(sr_pack["rolling_risk"].iloc[-1]) else np.nan
+
+    st.subheader("Statistical Risk Score [0–1] & Rolling Statistical Risk")
+    srm1, srm2, srm3, srm4 = st.columns(4)
+    srm1.metric("Stat Risk Instant [0–1]", f"{latest_sr_inst:.3f}" if pd.notna(latest_sr_inst) else "N/A")
+    srm2.metric(f"Stat Risk Roll ({int(sr_roll_w)}b)", f"{latest_sr_roll:.3f}" if pd.notna(latest_sr_roll) else "N/A")
+    srm3.metric("Stat Risk Median [0–1]", f"{latest_sr_med:.3f}" if pd.notna(latest_sr_med) else "N/A")
+    srm4.metric("Stat Risk Mode [0–1]", f"{latest_sr_mod:.3f}" if pd.notna(latest_sr_mod) else "N/A")
+
+    st.info(f"**Statistical Risk Regime:** {classify_market_bias(latest_sr_roll)}")
+
+    fig_sr, ax_sr = plt.subplots(figsize=(13.5, 3.8))
+    sr_inst_w = _slice_window(sr_pack["instant_risk"], chart_window_bars, use_all_bars)
+    sr_roll_w_s = _slice_window(sr_pack["rolling_risk"], chart_window_bars, use_all_bars)
+    ax_sr.plot(sr_inst_w.index, sr_inst_w.to_numpy(dtype=np.float64), color="#38bdf8", alpha=0.65, linewidth=1.2, label="Statistical Risk Instant [0–1]")
+    ax_sr.plot(sr_roll_w_s.index, sr_roll_w_s.to_numpy(dtype=np.float64), color="#fbbf24", linewidth=2.2, label=f"Rolling Statistical Risk ({int(sr_roll_w)}b)")
+    ax_sr.axhline(0.80, color="#f87171", linestyle="--", linewidth=1.0, label="High Risk (0.80)")
+    ax_sr.axhline(0.50, color="#94a3b8", linestyle=":", linewidth=1.0, label="Neutral (0.50)")
+    ax_sr.axhline(0.20, color="#34d399", linestyle="--", linewidth=1.0, label="Low Risk (0.20)")
+    ax_sr.set_ylim(-0.02, 1.02)
+    ax_sr.set_title(f"BTC Statistical Risk Score & Rolling Risk [0–1] ({tf_choice})", fontweight="bold")
+    ax_sr.grid(True, color="#1e293b", alpha=0.6)
+    ax_sr.legend(loc="upper left", facecolor="#0f172a", edgecolor="#334155", ncol=3)
+    plt.tight_layout()
+    st.pyplot(fig_sr)
+    plt.close(fig_sr)
 
     st.subheader(f"Return Distribution & Histogram ({tf_choice})")
     r_stats = compute_return_stats(close_btc, bins=s_bins, round_step=s_round)
@@ -1646,9 +1874,9 @@ with tab_stats:
         rm3.metric("Mode (Rnd / Bin)", f"{r_stats['rounded_mode']:+.2f}% / {r_stats['hist_mode']:+.2f}%")
         rm4.metric("Volatility (Std Dev)", f"{r_stats['std']:.4f}%")
 
-        fig_rh, ax_rh = plt.subplots(figsize=(13.5, 3.8))
-        ax_rh.hist(r_stats["pct_ret"].to_numpy(), bins=int(s_bins), color="#7c3aed", alpha=0.8, edgecolor="#0f172a")
-        ax_rh.axvline(r_stats["mean"], color="#00f5d4", linestyle="--", linewidth=1.8, label=f"Mean ({r_stats['mean']:+.3f}%)")
+        fig_rh, ax_rh = plt.subplots(figsize=(13.5, 3.6))
+        ax_rh.hist(r_stats["pct_ret"].to_numpy(), bins=int(s_bins), color="#38bdf8", alpha=0.75, edgecolor="#0f172a")
+        ax_rh.axvline(r_stats["mean"], color="#34d399", linestyle="--", linewidth=1.8, label=f"Mean ({r_stats['mean']:+.3f}%)")
         ax_rh.axvline(r_stats["median"], color="#fbbf24", linestyle="-", linewidth=1.8, label=f"Median ({r_stats['median']:+.3f}%)")
         ax_rh.axvline(r_stats["hist_mode"], color="#f472b6", linestyle=":", linewidth=1.8, label=f"Bin Mode ({r_stats['hist_mode']:+.3f}%)")
         ax_rh.set_title(f"BTC Return Histogram ({tf_choice}, n={r_stats['count']})", fontweight="bold")
@@ -1703,7 +1931,7 @@ with tab_stats:
 with tab_technicals:
     st.markdown(
         """
-        <div class="hrf-guide-card">
+        <div class="hrf-panel-note">
             <strong>Technical Indicator Suite & [0–1] Risk Score:</strong> Normalizes momentum, trend, and stretch indicators into a [0–1] risk score and aggregates Mean, Median, Mode, and Rolling Average to classify market bias.
         </div>
         """,
@@ -1714,7 +1942,7 @@ with tab_technicals:
     with tc1:
         t_norm_method = st.selectbox("Normalization [0–1]", ["Rolling Min-Max", "Rolling Z-Score Sigmoid", "Full-History Min-Max"], index=0, key="t_norm")
     with tc2:
-        t_lookback = st.number_input("Normalization Lookback", min_value=10, max_value=5000, value=200, step=10, key="t_lb")
+        t_lookback = st.number_input("Normalization Lookback", min_value=10, max_value=50000, value=200, step=10, key="t_lb")
     with tc3:
         t_roll_w = st.number_input("Composite Rolling Avg (Bars)", min_value=2, max_value=500, value=14, step=1, key="t_rw")
 
@@ -1745,10 +1973,11 @@ with tab_technicals:
         st.info(f"**Market Bias Classification:** {classify_market_bias(latest_t_risk)}")
 
         fig_tr, ax_tr = plt.subplots(figsize=(13.5, 4.0))
-        idx_t = df_ind.index[-int(chart_window_bars):]
-        ax_tr.plot(idx_t, t_mean.tail(int(chart_window_bars)).to_numpy(dtype=np.float64), color="#38bdf8", alpha=0.65, linewidth=1.2, label="Instant Mean [0–1]")
-        ax_tr.plot(idx_t, t_roll.tail(int(chart_window_bars)).to_numpy(dtype=np.float64), color="#00f5d4", linewidth=2.2, label=f"Rolling Risk ({int(t_roll_w)}b)")
-        ax_tr.axhline(0.80, color="#fb7185", linestyle="--", linewidth=1.0, label="Overheated (0.80)")
+        t_mean_w = _slice_window(t_mean, chart_window_bars, use_all_bars)
+        t_roll_w_s = _slice_window(t_roll, chart_window_bars, use_all_bars)
+        ax_tr.plot(t_mean_w.index, t_mean_w.to_numpy(dtype=np.float64), color="#38bdf8", alpha=0.65, linewidth=1.2, label="Instant Mean [0–1]")
+        ax_tr.plot(t_roll_w_s.index, t_roll_w_s.to_numpy(dtype=np.float64), color="#34d399", linewidth=2.2, label=f"Rolling Risk ({int(t_roll_w)}b)")
+        ax_tr.axhline(0.80, color="#f87171", linestyle="--", linewidth=1.0, label="Overheated (0.80)")
         ax_tr.axhline(0.50, color="#94a3b8", linestyle=":", linewidth=1.0, label="Neutral (0.50)")
         ax_tr.axhline(0.20, color="#34d399", linestyle="--", linewidth=1.0, label="Oversold (0.20)")
         ax_tr.set_ylim(-0.02, 1.02)
